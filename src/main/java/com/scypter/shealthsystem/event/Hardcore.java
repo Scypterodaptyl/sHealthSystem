@@ -302,7 +302,13 @@ public final class Hardcore {
 
     @SubscribeEvent
     public static void onTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer p) || !p.isAlive() || p.isCreative() || p.isSpectator()) return;
+        if (!(event.getEntity() instanceof ServerPlayer p) || !p.isAlive()) return;
+        if (p.isCreative() || p.isSpectator()) {
+            if (p.getForcedPose() == Pose.SWIMMING) p.setForcedPose(null);
+            var sp = p.getAttribute(Attributes.MOVEMENT_SPEED);
+            if (sp != null) sp.removeModifier(CRAWL_ID);
+            return;
+        }
         HealthData d = ModAttachments.get(p);
         if (d.inComa()) return;
         ServerLevel level = p.level();

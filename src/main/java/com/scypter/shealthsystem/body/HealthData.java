@@ -282,6 +282,10 @@ public class HealthData implements ValueIOSerializable {
             c.putBoolean("bu", burn[i]);
         }
         out.putInt("coma", comaTicks);
+        out.putInt("shock", shockTicks);
+        out.putInt("postShock", postShockTicks);
+        out.putInt("concussion", concussionTicks);
+        out.putInt("tinnitus", tinnitusTicks);
         out.putBoolean("comaAdr", comaAdrenaline);
         out.putFloat("addiction", addiction);
         out.putInt("sinceDose", sinceDose);
@@ -327,6 +331,10 @@ public class HealthData implements ValueIOSerializable {
             burn[i] = c.getBooleanOr("bu", false);
         }
         comaTicks = in.getIntOr("coma", 0);
+        shockTicks = in.getIntOr("shock", 0);
+        postShockTicks = in.getIntOr("postShock", 0);
+        concussionTicks = in.getIntOr("concussion", 0);
+        tinnitusTicks = in.getIntOr("tinnitus", 0);
         comaAdrenaline = in.getBooleanOr("comaAdr", false);
         addiction = in.getFloatOr("addiction", 0f);
         sinceDose = in.getIntOr("sinceDose", 0);

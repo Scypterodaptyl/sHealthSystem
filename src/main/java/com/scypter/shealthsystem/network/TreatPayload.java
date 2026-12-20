@@ -48,7 +48,7 @@ public record TreatPayload(int slot, int part) implements CustomPacketPayload {
             return;
         }
         var inv = player.getInventory();
-        if (msg.slot >= inv.getContainerSize()) return;
+        if (msg.slot < 0 || msg.slot >= inv.getContainerSize()) return;
         var stack = inv.getItem(msg.slot);
         if (!(stack.getItem() instanceof MedicalItem med)) return;
         BodyPart part = BodyPart.VALUES[msg.part];
