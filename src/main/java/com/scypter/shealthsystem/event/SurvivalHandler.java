@@ -61,6 +61,7 @@ public final class SurvivalHandler {
             d.pendingDeath = false;
             var key = d.deathCause == 1 ? ModDamageTypes.ZOMBIE_VIRUS : d.deathCause == 2 ? ModDamageTypes.BLOOD_LOSS
                     : d.blacked(BodyPart.HEAD) || d.blacked(BodyPart.THORAX) ? ModDamageTypes.FATAL_WOUND : ModDamageTypes.LIMB_FAILURE;
+            d.deathCause = 0;
             player.hurtServer(level, ModDamageTypes.source(level, key), Float.MAX_VALUE);
             return;
         }

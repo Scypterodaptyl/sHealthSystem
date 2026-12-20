@@ -137,6 +137,7 @@ public class HealthData implements ValueIOSerializable {
         badAir = false;
         reactionSevere = false;
         pendingDeath = false;
+        deathCause = 0;
         treatSlot = treatPart = -1;
         treatTicks = treatTotal = 0;
         dirty = true;
