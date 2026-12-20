@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "package": "com.scypter.shealthsystem.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["InventoryMenuMixin", "SlotMixin", "InventoryMixin", "ContainerMenuMixin"],
+  "client": ["LocalPlayerMixin"],
+  "injectors": { "defaultRequire": 1 },
+  "minVersion": "0.8"
+}

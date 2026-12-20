@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "shealthsystem:fatal_wound",
+    "shealthsystem:limb_failure",
+    "shealthsystem:zombie_virus",
+    "shealthsystem:blood_loss"
+  ]
+}

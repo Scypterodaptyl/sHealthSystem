@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LSL",
+    "IKT",
+    "LGL"
+  ],
+  "key": {
+    "L": "minecraft:leather",
+    "S": "shealthsystem:splint",
+    "I": "shealthsystem:ifak",
+    "K": "shealthsystem:field_medkit",
+    "T": "shealthsystem:tourniquet",
+    "G": "minecraft:gold_ingot"
+  },
+  "result": {
+    "id": "shealthsystem:trauma_bag",
+    "count": 1
+  }
+}

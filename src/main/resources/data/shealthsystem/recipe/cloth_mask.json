@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:white_wool",
+    "minecraft:string",
+    "minecraft:paper"
+  ],
+  "result": {
+    "id": "shealthsystem:cloth_mask",
+    "count": 1
+  }
+}

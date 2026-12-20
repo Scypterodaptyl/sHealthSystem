@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:slime_ball",
+    "minecraft:honeycomb"
+  ],
+  "result": {
+    "id": "shealthsystem:pain_balm",
+    "count": 1
+  }
+}

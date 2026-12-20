@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S S",
+    "LTL",
+    "S S"
+  ],
+  "key": {
+    "S": "minecraft:stick",
+    "L": "minecraft:leather",
+    "T": "minecraft:string"
+  },
+  "result": {
+    "id": "shealthsystem:splint",
+    "count": 1
+  }
+}

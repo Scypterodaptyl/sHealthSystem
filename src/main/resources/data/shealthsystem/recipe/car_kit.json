@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LBL",
+    "BAB",
+    "LIL"
+  ],
+  "key": {
+    "L": "minecraft:leather",
+    "B": "shealthsystem:bandage",
+    "A": "shealthsystem:pocket_medkit",
+    "I": "minecraft:iron_nugget"
+  },
+  "result": {
+    "id": "shealthsystem:car_kit",
+    "count": 1
+  }
+}

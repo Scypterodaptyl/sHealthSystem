@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " W ",
+    "BPB",
+    " L "
+  ],
+  "key": {
+    "W": "#minecraft:wool",
+    "B": "shealthsystem:bandage",
+    "P": "minecraft:paper",
+    "L": "minecraft:leather"
+  },
+  "result": {
+    "id": "shealthsystem:pocket_medkit",
+    "count": 1
+  }
+}

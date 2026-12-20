@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:iron_nugget",
+    "minecraft:red_dye"
+  ],
+  "result": {
+    "id": "shealthsystem:blood_test_card",
+    "count": 2
+  }
+}

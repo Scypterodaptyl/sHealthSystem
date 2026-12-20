@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:ghast_tear",
+    "minecraft:golden_apple",
+    "minecraft:fermented_spider_eye",
+    "minecraft:iron_nugget"
+  ],
+  "result": {
+    "id": "shealthsystem:antiviral_injector",
+    "count": 1
+  }
+}

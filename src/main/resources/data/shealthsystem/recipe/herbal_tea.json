@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "shealthsystem:boiled_water",
+    "minecraft:sweet_berries",
+    "minecraft:fern"
+  ],
+  "result": {
+    "id": "shealthsystem:herbal_tea",
+    "count": 1
+  }
+}

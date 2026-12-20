@@ -1,0 +1,401 @@
+{
+ "med.bandage": {
+  "subtitle": "subtitles.shealthsystem.med.bandage",
+  "sounds": [
+   {
+    "name": "shealthsystem:med/bandage1"
+   },
+   {
+    "name": "shealthsystem:med/bandage2"
+   },
+   {
+    "name": "shealthsystem:med/bandage3"
+   },
+   {
+    "name": "shealthsystem:med/bandage4"
+   },
+   {
+    "name": "shealthsystem:med/bandage5"
+   },
+   {
+    "name": "shealthsystem:med/bandage6"
+   },
+   {
+    "name": "shealthsystem:med/bandage7"
+   },
+   {
+    "name": "shealthsystem:med/bandage8"
+   },
+   {
+    "name": "shealthsystem:med/bandage9"
+   }
+  ]
+ },
+ "med.tourniquet": {
+  "subtitle": "subtitles.shealthsystem.med.tourniquet",
+  "sounds": [
+   {
+    "name": "shealthsystem:med/tourniquet1"
+   },
+   {
+    "name": "shealthsystem:med/tourniquet2"
+   },
+   {
+    "name": "shealthsystem:med/tourniquet3"
+   },
+   {
+    "name": "shealthsystem:med/tourniquet4"
+   },
+   {
+    "name": "shealthsystem:med/tourniquet5"
+   },
+   {
+    "name": "shealthsystem:med/tourniquet6"
+   },
+   {
+    "name": "shealthsystem:med/tourniquet7"
+   }
+  ]
+ },
+ "med.splint": {
+  "subtitle": "subtitles.shealthsystem.med.splint",
+  "sounds": [
+   {
+    "name": "shealthsystem:med/splint1"
+   },
+   {
+    "name": "shealthsystem:med/splint2"
+   },
+   {
+    "name": "shealthsystem:med/splint3"
+   },
+   {
+    "name": "shealthsystem:med/splint4"
+   },
+   {
+    "name": "shealthsystem:med/splint5"
+   }
+  ]
+ },
+ "med.injector": {
+  "subtitle": "subtitles.shealthsystem.med.injector",
+  "sounds": [
+   {
+    "name": "shealthsystem:med/injector1"
+   },
+   {
+    "name": "shealthsystem:med/injector2"
+   },
+   {
+    "name": "shealthsystem:med/injector3"
+   },
+   {
+    "name": "shealthsystem:med/injector4"
+   },
+   {
+    "name": "shealthsystem:med/injector5"
+   }
+  ]
+ },
+ "med.pills": {
+  "subtitle": "subtitles.shealthsystem.med.pills",
+  "sounds": [
+   {
+    "name": "shealthsystem:med/pills1"
+   },
+   {
+    "name": "shealthsystem:med/pills2"
+   },
+   {
+    "name": "shealthsystem:med/pills3"
+   },
+   {
+    "name": "shealthsystem:med/pills4"
+   }
+  ]
+ },
+ "med.ointment": {
+  "subtitle": "subtitles.shealthsystem.med.ointment",
+  "sounds": [
+   {
+    "name": "shealthsystem:med/ointment1"
+   },
+   {
+    "name": "shealthsystem:med/ointment2"
+   },
+   {
+    "name": "shealthsystem:med/ointment3"
+   },
+   {
+    "name": "shealthsystem:med/ointment4"
+   }
+  ]
+ },
+ "med.medkit_open": {
+  "subtitle": "subtitles.shealthsystem.med.medkit_open",
+  "sounds": [
+   {
+    "name": "shealthsystem:med/medkit_open1"
+   },
+   {
+    "name": "shealthsystem:med/medkit_open2"
+   }
+  ]
+ },
+ "med.medkit_use": {
+  "subtitle": "subtitles.shealthsystem.med.medkit_use",
+  "sounds": [
+   {
+    "name": "shealthsystem:med/medkit_use1"
+   },
+   {
+    "name": "shealthsystem:med/medkit_use2"
+   },
+   {
+    "name": "shealthsystem:med/medkit_use3"
+   },
+   {
+    "name": "shealthsystem:med/medkit_use4"
+   },
+   {
+    "name": "shealthsystem:med/medkit_use5"
+   }
+  ]
+ },
+ "med.surgery": {
+  "subtitle": "subtitles.shealthsystem.med.surgery",
+  "sounds": [
+   {
+    "name": "shealthsystem:med/surgery1",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "shealthsystem:med/surgery2",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "shealthsystem:med/surgery3",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "shealthsystem:med/surgery4",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "shealthsystem:med/surgery5",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "shealthsystem:med/surgery6",
+    "attenuation_distance": 24
+   }
+  ]
+ },
+ "med.drink": {
+  "subtitle": "subtitles.shealthsystem.med.drink",
+  "sounds": [
+   {
+    "name": "shealthsystem:med/drink1"
+   },
+   {
+    "name": "shealthsystem:med/drink2"
+   },
+   {
+    "name": "shealthsystem:med/drink3"
+   },
+   {
+    "name": "shealthsystem:med/drink4"
+   },
+   {
+    "name": "shealthsystem:med/drink5"
+   },
+   {
+    "name": "shealthsystem:med/drink6"
+   }
+  ]
+ },
+ "med.done": {
+  "subtitle": "subtitles.shealthsystem.med.done",
+  "sounds": [
+   {
+    "name": "shealthsystem:med/done1"
+   },
+   {
+    "name": "shealthsystem:med/done2"
+   }
+  ]
+ },
+ "body.groan": {
+  "subtitle": "subtitles.shealthsystem.body.groan",
+  "sounds": [
+   {
+    "name": "shealthsystem:body/groan1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "shealthsystem:body/groan2",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "shealthsystem:body/groan3",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "body.cough": {
+  "subtitle": "subtitles.shealthsystem.body.cough",
+  "sounds": [
+   {
+    "name": "shealthsystem:body/cough1",
+    "attenuation_distance": 32,
+    "pitch": 0.92
+   },
+   {
+    "name": "shealthsystem:body/cough1",
+    "attenuation_distance": 32,
+    "pitch": 1.0
+   },
+   {
+    "name": "shealthsystem:body/cough1",
+    "attenuation_distance": 32,
+    "pitch": 1.08
+   }
+  ]
+ },
+ "body.breath": {
+  "subtitle": "subtitles.shealthsystem.body.breath",
+  "sounds": [
+   {
+    "name": "shealthsystem:body/breath1",
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "body.pain": {
+  "subtitle": "subtitles.shealthsystem.body.pain",
+  "sounds": [
+   {
+    "name": "shealthsystem:body/pain1"
+   },
+   {
+    "name": "shealthsystem:body/pain2"
+   },
+   {
+    "name": "shealthsystem:body/pain3"
+   },
+   {
+    "name": "shealthsystem:body/pain4"
+   },
+   {
+    "name": "shealthsystem:body/pain5"
+   },
+   {
+    "name": "shealthsystem:body/pain6"
+   },
+   {
+    "name": "shealthsystem:body/pain7"
+   },
+   {
+    "name": "shealthsystem:body/pain8"
+   },
+   {
+    "name": "shealthsystem:body/pain9"
+   },
+   {
+    "name": "shealthsystem:body/pain10"
+   },
+   {
+    "name": "shealthsystem:body/pain11"
+   },
+   {
+    "name": "shealthsystem:body/pain12"
+   },
+   {
+    "name": "shealthsystem:body/pain13"
+   },
+   {
+    "name": "shealthsystem:body/pain14"
+   },
+   {
+    "name": "shealthsystem:body/pain15"
+   }
+  ]
+ },
+ "body.bone_break": {
+  "subtitle": "subtitles.shealthsystem.body.bone_break",
+  "sounds": [
+   {
+    "name": "shealthsystem:body/bone_break1"
+   },
+   {
+    "name": "shealthsystem:body/bone_break2"
+   },
+   {
+    "name": "shealthsystem:body/bone_break3"
+   },
+   {
+    "name": "shealthsystem:body/bone_break4"
+   },
+   {
+    "name": "shealthsystem:body/bone_break5"
+   },
+   {
+    "name": "shealthsystem:body/bone_break6"
+   },
+   {
+    "name": "shealthsystem:body/bone_break7"
+   },
+   {
+    "name": "shealthsystem:body/bone_break8"
+   },
+   {
+    "name": "shealthsystem:body/bone_break9"
+   },
+   {
+    "name": "shealthsystem:body/bone_break10"
+   }
+  ]
+ },
+ "body.heartbeat": {
+  "subtitle": "subtitles.shealthsystem.body.heartbeat",
+  "sounds": [
+   {
+    "name": "shealthsystem:body/heartbeat1",
+    "pitch": 0.92
+   },
+   {
+    "name": "shealthsystem:body/heartbeat1",
+    "pitch": 1.0
+   },
+   {
+    "name": "shealthsystem:body/heartbeat1",
+    "pitch": 1.08
+   }
+  ]
+ },
+ "body.tinnitus": {
+  "subtitle": "subtitles.shealthsystem.body.tinnitus",
+  "sounds": [
+   {
+    "name": "shealthsystem:body/tinnitus"
+   }
+  ]
+ },
+ "body.helmet_ricochet": {
+  "subtitle": "subtitles.shealthsystem.body.helmet_ricochet",
+  "sounds": [
+   {
+    "name": "shealthsystem:body/ricochet1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "shealthsystem:body/ricochet2",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "shealthsystem:body/ricochet3",
+    "attenuation_distance": 32
+   }
+  ]
+ }
+}

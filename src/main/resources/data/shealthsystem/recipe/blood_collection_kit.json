@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:leather",
+    "minecraft:string",
+    "minecraft:iron_nugget",
+    "minecraft:glass_bottle"
+  ],
+  "result": {
+    "id": "shealthsystem:blood_collection_kit",
+    "count": 2
+  }
+}

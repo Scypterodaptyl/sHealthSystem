@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "shealthsystem:cloth_mask",
+    "minecraft:iron_ingot",
+    "minecraft:charcoal",
+    "minecraft:leather",
+    "minecraft:glass_pane"
+  ],
+  "result": {
+    "id": "shealthsystem:respirator",
+    "count": 1
+  }
+}

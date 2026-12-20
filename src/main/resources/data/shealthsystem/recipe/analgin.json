@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:sugar",
+    "minecraft:bone_meal",
+    "minecraft:glowstone_dust"
+  ],
+  "result": {
+    "id": "shealthsystem:analgin",
+    "count": 2
+  }
+}

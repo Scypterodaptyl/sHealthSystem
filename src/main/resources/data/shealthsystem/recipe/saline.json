@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:leather",
+    "minecraft:string",
+    "minecraft:potion",
+    "minecraft:sugar"
+  ],
+  "result": {
+    "id": "shealthsystem:saline",
+    "count": 1
+  }
+}

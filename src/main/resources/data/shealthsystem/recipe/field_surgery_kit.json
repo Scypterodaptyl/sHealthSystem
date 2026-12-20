@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "INI",
+    "BAB",
+    "LGL"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "N": "minecraft:shears",
+    "B": "shealthsystem:bandage",
+    "A": "shealthsystem:antiseptic",
+    "L": "minecraft:leather",
+    "G": "minecraft:gold_ingot"
+  },
+  "result": {
+    "id": "shealthsystem:field_surgery_kit",
+    "count": 1
+  }
+}

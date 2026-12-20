@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:leather",
+    "minecraft:string",
+    "minecraft:iron_nugget",
+    "minecraft:potion",
+    "minecraft:glistering_melon_slice"
+  ],
+  "result": {
+    "id": "shealthsystem:iv_bag",
+    "count": 1
+  }
+}

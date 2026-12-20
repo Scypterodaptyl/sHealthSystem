@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "minecraft:potion",
+  "result": {
+    "id": "shealthsystem:boiled_water"
+  },
+  "experience": 0.05,
+  "cookingtime": 200
+}

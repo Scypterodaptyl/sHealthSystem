@@ -1,0 +1,24 @@
+package com.scypter.shealthsystem.network;
+
+import com.scypter.shealthsystem.SHealthSystem;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+
+@EventBusSubscriber(modid = SHealthSystem.MODID)
+public final class ModNetwork {
+    @SubscribeEvent
+    public static void register(RegisterPayloadHandlersEvent event) {
+        event.registrar("1").playToClient(ScreenFxPayload.TYPE, ScreenFxPayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> com.scypter.shealthsystem.client.ClientFx.handle(payload)))
+                .playToClient(InspectPayload.TYPE, InspectPayload.CODEC,
+                        (payload, ctx) -> ctx.enqueueWork(() -> com.scypter.shealthsystem.client.InspectScreen.open(payload)))
+                .playToServer(TreatPayload.TYPE, TreatPayload.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> TreatPayload.handle(payload, ctx)));
+    }
+
+    public static void fx(net.minecraft.server.level.ServerPlayer p, int kind, int ticks) {
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new ScreenFxPayload(kind, ticks));
+    }
+
+    private ModNetwork() {}
+}

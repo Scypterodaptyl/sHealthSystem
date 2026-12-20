@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:poppy",
+    "minecraft:poppy",
+    "minecraft:iron_nugget",
+    "minecraft:fermented_spider_eye"
+  ],
+  "result": {
+    "id": "shealthsystem:morphine",
+    "count": 1
+  }
+}

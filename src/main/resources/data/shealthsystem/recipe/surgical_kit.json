@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "INI",
+    "BSB",
+    "LLL"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "N": "minecraft:shears",
+    "B": "shealthsystem:bandage",
+    "S": "minecraft:string",
+    "L": "minecraft:leather"
+  },
+  "result": {
+    "id": "shealthsystem:surgical_kit",
+    "count": 1
+  }
+}

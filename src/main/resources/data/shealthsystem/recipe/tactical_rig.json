@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S S",
+    "LLL",
+    "LIL"
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "L": "minecraft:leather",
+    "I": "minecraft:iron_nugget"
+  },
+  "result": {
+    "id": "shealthsystem:tactical_rig",
+    "count": 1
+  }
+}

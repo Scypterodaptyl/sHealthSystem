@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LIL",
+    "WRW",
+    "LLL"
+  ],
+  "key": {
+    "L": "minecraft:leather",
+    "I": "minecraft:iron_nugget",
+    "W": "minecraft:white_wool",
+    "R": "minecraft:red_dye"
+  },
+  "result": {
+    "id": "shealthsystem:medical_case",
+    "count": 1
+  }
+}

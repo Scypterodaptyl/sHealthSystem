@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:sugar",
+    "minecraft:bone_meal",
+    "minecraft:redstone"
+  ],
+  "result": {
+    "id": "shealthsystem:ibuprofen",
+    "count": 2
+  }
+}

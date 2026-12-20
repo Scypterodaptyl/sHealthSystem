@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LTL",
+    "BCB",
+    "LSL"
+  ],
+  "key": {
+    "L": "minecraft:leather",
+    "T": "shealthsystem:tourniquet",
+    "B": "shealthsystem:bandage",
+    "C": "shealthsystem:car_kit",
+    "S": "minecraft:string"
+  },
+  "result": {
+    "id": "shealthsystem:ifak",
+    "count": 1
+  }
+}
