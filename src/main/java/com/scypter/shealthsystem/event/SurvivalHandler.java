@@ -1,5 +1,6 @@
 package com.scypter.shealthsystem.event;
 
+import com.scypter.shealthsystem.Config;
 import com.scypter.shealthsystem.SHealthSystem;
 import com.scypter.shealthsystem.body.BodyPart;
 import com.scypter.shealthsystem.body.HealthData;
@@ -126,7 +127,7 @@ public final class SurvivalHandler {
             if (bad != d.badAir) { d.badAir = bad; d.dirty = true; }
             if (bad && rnd.nextFloat() < 0.05f) cough(player);
 
-            if (bad && d.anyBleeding() && !d.infected && d.pendingInfectionTicks <= 0 && rnd.nextFloat() < 0.01f) d.pendingInfectionTicks = 20 * 60;
+            if (bad && d.anyBleeding() && !d.infected && d.pendingInfectionTicks <= 0 && rnd.nextFloat() < 0.01f * Config.infection()) d.pendingInfectionTicks = 20 * 60;
         }
 
         if (player.isSleeping()) d.awakeTicks = Math.max(0, d.awakeTicks - 400);
@@ -171,10 +172,11 @@ public final class SurvivalHandler {
         if (d.parasiteTicks > 0 && t % 200 == 0) d.hydration = Math.max(0, d.hydration - 0.8f);
 
         if (t % 20 == 0) {
+            float bleed = Config.bleeding();
             for (BodyPart p : BodyPart.VALUES) {
                 int i = p.ordinal();
-                if (d.heavyBleed[i]) { dead |= d.damage(p, 1.2f); d.blood -= 0.7f; }
-                else if (d.lightBleed[i]) { if (t % 60 == 0) dead |= d.damage(p, 1f); d.blood -= 0.12f; }
+                if (d.heavyBleed[i]) { dead |= d.damage(p, 1.2f * bleed); d.blood -= 0.7f * bleed; }
+                else if (d.lightBleed[i]) { if (t % 60 == 0) dead |= d.damage(p, bleed); d.blood -= 0.12f * bleed; }
             }
 
             if (!d.anyBleeding() && food > 6 && d.hydration > 25f) d.blood += 0.25f;
@@ -200,7 +202,7 @@ public final class SurvivalHandler {
             d.hydration = Math.max(0, d.hydration - 1f);
         }
 
-        float thirstRate = 0.0012f;
+        float thirstRate = 0.0012f * Config.thirst();
         if (player.isSprinting()) thirstRate *= 2.5f;
         if (d.dryMouthTicks > 0) thirstRate *= 2f;
         if (d.fever) thirstRate *= 1.8f;
@@ -521,7 +523,7 @@ public final class SurvivalHandler {
         HealthData d = ModAttachments.get(player);
         ItemStack s = event.getItem();
         var rnd = player.getRandom();
-        if (Afflictions.isSpoiled(player.level(), s, player)) {
+        if (Afflictions.isSpoiled(player.level(), s)) {
             d.poisonTicks = Math.max(d.poisonTicks, 20 * 75);
             player.displayClientMessage(net.minecraft.network.chat.Component.translatable("msg.shealthsystem.food_poisoning").withStyle(net.minecraft.ChatFormatting.DARK_GREEN), true);
         }

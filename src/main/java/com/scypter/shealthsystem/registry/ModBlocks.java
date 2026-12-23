@@ -17,7 +17,7 @@ public final class ModBlocks {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, SHealthSystem.MODID);
 
     public static final DeferredBlock<RemainsBlock> REMAINS = BLOCKS.registerBlock("remains", RemainsBlock::new,
-            () -> BlockBehaviour.Properties.of().strength(0.6f).sound(SoundType.WOOL).noOcclusion().pushReaction(PushReaction.DESTROY).noLootTable());
+            () -> BlockBehaviour.Properties.of().strength(8f, 1200f).sound(SoundType.WOOL).noOcclusion().pushReaction(PushReaction.BLOCK).noLootTable());
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RemainsBlockEntity>> REMAINS_BE = BLOCK_ENTITIES.register("remains",
             () -> new BlockEntityType<>(RemainsBlockEntity::new, REMAINS.get()));

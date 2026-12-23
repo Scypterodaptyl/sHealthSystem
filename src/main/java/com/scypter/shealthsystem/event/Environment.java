@@ -1,5 +1,6 @@
 package com.scypter.shealthsystem.event;
 
+import com.scypter.shealthsystem.registry.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.BiomeTags;
@@ -25,7 +26,7 @@ public final class Environment {
 
     public static boolean badAir(Player p) {
         var head = p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
-        if (head.is(com.scypter.shealthsystem.registry.ModItems.RESPIRATOR.get()) || head.is(com.scypter.shealthsystem.registry.ModItems.CLOTH_MASK.get())) return false;
+        if (head.is(ModTags.AIR_FILTERS)) return false;
         BlockPos pos = p.blockPosition();
         var level = p.level();
         if (level.dimension() != net.minecraft.world.level.Level.OVERWORLD) return false;
@@ -39,9 +40,7 @@ public final class Environment {
         int n = 0;
         for (var slot : new net.minecraft.world.entity.EquipmentSlot[]{net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
                 net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET}) {
-            var s = p.getItemBySlot(slot);
-            String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).getPath();
-            if (id.startsWith("iron_") || id.startsWith("netherite_") || id.startsWith("diamond_")) n++;
+            if (p.getItemBySlot(slot).is(ModTags.HOT_ARMOR)) n++;
         }
         return n;
     }
@@ -64,19 +63,17 @@ public final class Environment {
             else if (equip.slot() == EquipmentSlot.CHEST) per = 7.0f;
             else if (equip.slot() == EquipmentSlot.LEGS) per = 5.0f;
             else per = 2.0f;
-            String name = item.toString();
-            if (name.contains("netherite")) per *= 1.6f;
-            else if (name.contains("diamond") || name.contains("iron")) per *= 1.3f;
-            else if (name.contains("leather")) per *= 0.4f;
-            else if (name.contains("gold")) per *= 1.5f;
+            if (s.is(ModTags.ARMOR_VERY_HEAVY)) per *= 1.6f;
+            else if (s.is(ModTags.ARMOR_GOLDEN)) per *= 1.5f;
+            else if (s.is(ModTags.ARMOR_HEAVY)) per *= 1.3f;
+            else if (s.is(ModTags.ARMOR_LIGHT)) per *= 0.4f;
         } else if (s.has(DataComponents.WEAPON) || s.has(DataComponents.TOOL)) {
             per = s.is(ItemTags.AXES) ? 2.5f : 1.5f;
         } else if (item == Items.SHIELD) {
             per = 4.5f;
         } else if (item instanceof BlockItem) {
-            String name = item.toString();
-            per = (name.contains("ore") || name.contains("iron_block") || name.contains("gold_block") || name.contains("netherite") || name.contains("anvil")) ? 1.5f : 0.25f;
-        } else if (s.is(Items.IRON_INGOT) || s.is(Items.GOLD_INGOT) || s.is(Items.NETHERITE_INGOT) || s.is(Items.COPPER_INGOT)) {
+            per = s.is(ModTags.HEAVY_BLOCKS) ? 1.5f : 0.25f;
+        } else if (s.is(ModTags.INGOTS)) {
             per = 0.3f;
         } else if (s.has(DataComponents.FOOD)) {
             per = 0.15f;

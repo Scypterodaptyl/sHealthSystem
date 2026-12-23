@@ -36,7 +36,7 @@ public final class Transfusion {
             d.zombieStage = 1;
             d.zombieTicks = 20 * 60 * (4 + rnd.nextInt(4));
         }
-        if (Environment.isUnsanitary(recipient) && !d.infected && d.pendingInfectionTicks <= 0 && rnd.nextFloat() < 0.25f)
+        if (Environment.isUnsanitary(recipient) && !d.infected && d.pendingInfectionTicks <= 0 && rnd.nextFloat() < 0.25f * com.scypter.shealthsystem.Config.infection())
             d.pendingInfectionTicks = 20 * 60;
         d.hydration = Math.min(100f, d.hydration + 5f);
         d.dirty = true;

@@ -1,11 +1,13 @@
 package com.scypter.shealthsystem.event;
 
+import com.scypter.shealthsystem.Config;
 import com.scypter.shealthsystem.SHealthSystem;
 import com.scypter.shealthsystem.block.RemainsBlockEntity;
 import com.scypter.shealthsystem.body.HealthData;
 import com.scypter.shealthsystem.registry.ModAttachments;
 import com.scypter.shealthsystem.registry.ModBlocks;
 import com.scypter.shealthsystem.registry.ModComponents;
+import com.scypter.shealthsystem.registry.ModTags;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -23,9 +25,7 @@ import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.EventPriority;
@@ -40,20 +40,16 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.util.Iterator;
-import java.util.Set;
 
 @EventBusSubscriber(modid = SHealthSystem.MODID)
 public final class Afflictions {
 
-    private static final Set<Item> PERISHABLE = Set.of(Items.COOKED_BEEF, Items.COOKED_PORKCHOP, Items.COOKED_CHICKEN, Items.COOKED_MUTTON,
-            Items.COOKED_RABBIT, Items.COOKED_COD, Items.COOKED_SALMON, Items.MUSHROOM_STEW, Items.BEETROOT_SOUP, Items.RABBIT_STEW,
-            Items.SUSPICIOUS_STEW);
-
     private static final long BUCKET = 6000;
+    public static final int FOOD_PERIOD = 40;
 
     private static final long SHELF_LIFE = 72000;
 
-    public static boolean isPerishable(ItemStack s) { return PERISHABLE.contains(s.getItem()); }
+    public static boolean isPerishable(ItemStack s) { return s.is(ModTags.PERISHABLE); }
 
     public static float heat(Level level, Player p) {
         float t = level.getBiome(p.blockPosition()).value().getBaseTemperature();
@@ -63,25 +59,40 @@ public final class Afflictions {
         return 1f;
     }
 
-    public static float freshness(Level level, ItemStack s, Player p) {
+    public static float freshness(Level level, ItemStack s) {
         Long made = s.get(ModComponents.MADE_AT.get());
-        if (made == null || !isPerishable(s)) return -1;
-        return (level.getGameTime() - made) * heat(level, p) / (float) SHELF_LIFE;
+        if (made == null || !Config.spoilage() || !isPerishable(s)) return -1;
+        return Math.max(0L, level.getGameTime() - made) / (float) SHELF_LIFE;
     }
 
-    public static boolean isSpoiled(Level level, ItemStack s, Player p) {
-        return freshness(level, s, p) >= 1f;
+    public static boolean isSpoiled(Level level, ItemStack s) {
+        return freshness(level, s) >= 1f;
     }
 
     @SubscribeEvent
     public static void onTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer p) || p.tickCount % 40 != 0) return;
+        if (!(event.getEntity() instanceof ServerPlayer p) || p.tickCount % FOOD_PERIOD != 0 || !Config.spoilage()) return;
+        ageFood(p, heat(p.level(), p));
+    }
+
+    // Whole-bucket shifts keep MADE_AT aligned, so carried stacks can still merge.
+    public static void ageFood(ServerPlayer p, float heat) {
+        HealthData d = ModAttachments.get(p);
         long stamp = p.level().getGameTime() / BUCKET * BUCKET;
+        d.foodHeat += (heat - 1f) * FOOD_PERIOD;
+        long shift = (long) (d.foodHeat / BUCKET) * BUCKET;
+        d.foodHeat -= shift;
+        boolean any = false;
         var inv = p.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack s = inv.getItem(i);
-            if (!s.isEmpty() && isPerishable(s) && !s.has(ModComponents.MADE_AT.get())) s.set(ModComponents.MADE_AT.get(), stamp);
+            if (s.isEmpty() || !isPerishable(s)) continue;
+            any = true;
+            Long made = s.get(ModComponents.MADE_AT.get());
+            if (made == null) s.set(ModComponents.MADE_AT.get(), stamp);
+            else if (shift != 0) s.set(ModComponents.MADE_AT.get(), Math.min(stamp, made - shift));
         }
+        if (!any) d.foodHeat = 0;
     }
 
     private static float jamChance(ItemStack s) {

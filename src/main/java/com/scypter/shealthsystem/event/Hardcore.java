@@ -1,5 +1,6 @@
 package com.scypter.shealthsystem.event;
 
+import com.scypter.shealthsystem.Config;
 import com.scypter.shealthsystem.SHealthSystem;
 import com.scypter.shealthsystem.body.BloodType;
 import com.scypter.shealthsystem.body.BodyPart;
@@ -63,7 +64,7 @@ import java.util.UUID;
 public final class Hardcore {
 
     public static boolean tryComa(ServerPlayer p, HealthData d) {
-        if (d.inComa() || d.comaUsed || d.lastHit >= 40f || d.blacked(BodyPart.HEAD) || d.deathCause == 1) return false;
+        if (!Config.coma() || d.inComa() || d.comaUsed || d.lastHit >= 40f || d.blacked(BodyPart.HEAD) || d.deathCause == 1) return false;
         if (!d.blacked(BodyPart.THORAX) && d.deathCause != 2) return false;
         d.comaTicks = 900 + p.getRandom().nextInt(300);
         d.comaAdrenaline = false;
@@ -84,7 +85,7 @@ public final class Hardcore {
     public static boolean tickComa(ServerPlayer p, HealthData d) {
         if (!d.inComa()) return false;
         d.comaTicks--;
-        if (d.anyBleeding()) d.blood -= 0.015f;
+        if (d.anyBleeding()) d.blood -= 0.015f * Config.bleeding();
         p.setForcedPose(Pose.SWIMMING);
         p.setSprinting(false);
         if (p.tickCount % 20 == 0) {
@@ -93,14 +94,27 @@ public final class Hardcore {
             d.dirty = true;
         }
         if (p.tickCount % 70 == 0) p.level().playSound(null, p.blockPosition(), ModSounds.BREATH.get(), SoundSource.PLAYERS, 0.35f, 0.7f);
+        if (d.comaTicks <= 0 && d.blood >= 30f && !d.anyBleeding() && p.getRandom().nextFloat() < Config.comaWakeChance()) {
+            revive(p, null, d);
+            return true;
+        }
         if (d.comaTicks <= 0 || d.blood <= 0f) {
-            d.comaTicks = 0;
             if (d.blood <= 0f) d.deathCause = 2;
-            d.hp[BodyPart.THORAX.ordinal()] = 0f;
-            d.comaUsed = true;
-            d.pendingDeath = true;
+            die(d);
         }
         return true;
+    }
+
+    private static void die(HealthData d) {
+        d.comaTicks = 0;
+        d.hp[BodyPart.THORAX.ordinal()] = 0f;
+        d.comaUsed = true;
+        d.pendingDeath = true;
+    }
+
+    public static void giveUp(ServerPlayer p) {
+        HealthData d = ModAttachments.get(p);
+        if (p.isAlive() && d.inComa()) die(d);
     }
 
     private static void revive(ServerPlayer target, ServerPlayer medic, HealthData d) {
@@ -117,7 +131,7 @@ public final class Hardcore {
         DamageHandler.syncVanillaHealth(target, d);
         target.level().playSound(null, target.blockPosition(), SoundEvents.PLAYER_BREATH, SoundSource.PLAYERS, 1.2f, 0.8f);
         target.displayClientMessage(Component.translatable("msg.shealthsystem.revived").withStyle(ChatFormatting.GREEN), false);
-        medic.displayClientMessage(Component.translatable("msg.shealthsystem.revived_other", target.getName()).withStyle(ChatFormatting.GREEN), true);
+        if (medic != null) medic.displayClientMessage(Component.translatable("msg.shealthsystem.revived_other", target.getName()).withStyle(ChatFormatting.GREEN), true);
     }
 
     @SubscribeEvent(priority = EventPriority.HIGH)
@@ -218,10 +232,7 @@ public final class Hardcore {
         if (!(event.getEntity() instanceof ServerPlayer p) || p.isCreative()) return;
         HealthData d = ModAttachments.get(p);
         if (d.inComa() && event.getNewDamage() >= 1f) {
-            d.comaTicks = 0;
-            d.hp[BodyPart.THORAX.ordinal()] = 0f;
-            d.comaUsed = true;
-            d.pendingDeath = true;
+            die(d);
             event.setNewDamage(0);
         }
     }
@@ -334,7 +345,7 @@ public final class Hardcore {
         if (burns > 0) {
             d.hydration = Math.max(0f, d.hydration - 0.0005f * burns);
             if (t % 200 == 0) for (BodyPart b : BodyPart.VALUES) if (d.burn[b.ordinal()]) d.damage(b, 0.5f);
-            if (t % 20 == 0 && Environment.isUnsanitary(p) && !d.infected && d.pendingInfectionTicks <= 0 && rnd.nextFloat() < 0.004f * burns)
+            if (t % 20 == 0 && Environment.isUnsanitary(p) && !d.infected && d.pendingInfectionTicks <= 0 && rnd.nextFloat() < 0.004f * burns * Config.infection())
                 d.pendingInfectionTicks = 20 * 60;
         }
 
@@ -401,7 +412,7 @@ public final class Hardcore {
         for (EquipmentSlot s : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
             ItemStack a = p.getItemBySlot(s);
             if (a.isEmpty()) continue;
-            insul += net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(a.getItem()).getPath().startsWith("leather_") ? 0.4f : 0.15f;
+            insul += a.is(com.scypter.shealthsystem.registry.ModTags.WARM_ARMOR) ? 0.4f : 0.15f;
         }
         target += insul * (1f - d.wetness / 200f);
         if (heat) target += 2.5f;
@@ -450,10 +461,10 @@ public final class Hardcore {
         return false;
     }
 
-    public static int hotbarLimit(Player p) { return p.getData(ModAttachments.GEAR).hasRig() ? 9 : 5; }
+    public static int hotbarLimit(Player p) { return !Config.lockSlots() || p.getData(ModAttachments.GEAR).hasRig() ? 9 : 5; }
 
     public static boolean locked(Player p, int slot) {
-        if (p.isCreative() || p.isSpectator()) return false;
+        if (!Config.lockSlots() || p.isCreative() || p.isSpectator()) return false;
         if (slot < 9) return slot >= hotbarLimit(p);
         if (slot < 36) return slot >= 18 && !p.getData(ModAttachments.GEAR).hasBackpack();
         return false;
@@ -476,7 +487,7 @@ public final class Hardcore {
     }
 
     private static void containerDelay(PlayerInteractEvent.RightClickBlock event) {
-        if (!(event.getEntity() instanceof ServerPlayer p) || p.isCreative()) return;
+        if (!(event.getEntity() instanceof ServerPlayer p) || p.isCreative() || !Config.containerDelay()) return;
         if (p.isSecondaryUseActive() && !p.getMainHandItem().isEmpty()) return;
         BlockPos pos = event.getPos();
         ServerLevel level = p.level();

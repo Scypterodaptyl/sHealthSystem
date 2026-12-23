@@ -4,13 +4,16 @@ import com.scypter.shealthsystem.registry.ModAttachments;
 import com.scypter.shealthsystem.registry.ModItems;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 
 @Mod(SHealthSystem.MODID)
 public class SHealthSystem {
     public static final String MODID = "shealthsystem";
 
-    public SHealthSystem(IEventBus modBus) {
+    public SHealthSystem(IEventBus modBus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.SERVER, Config.SPEC);
         ModAttachments.REGISTER.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModItems.TABS.register(modBus);

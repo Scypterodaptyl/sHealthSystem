@@ -38,6 +38,7 @@ public final class ClientEvents {
         event.registerCategory(ModKeys.CATEGORY);
         event.register(ModKeys.OPEN_HEALTH);
         event.register(ModKeys.SHOW_STATUS);
+        event.register(ModKeys.GIVE_UP);
     }
 
     @SubscribeEvent

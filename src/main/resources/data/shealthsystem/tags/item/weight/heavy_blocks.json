@@ -1,0 +1,11 @@
+{
+  "values": [
+    "#c:ores",
+    "#minecraft:anvil",
+    "minecraft:iron_block",
+    "minecraft:gold_block",
+    "minecraft:netherite_block",
+    "minecraft:raw_iron_block",
+    "minecraft:raw_gold_block"
+  ]
+}

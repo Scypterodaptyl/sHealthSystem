@@ -9,11 +9,14 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 public final class ModNetwork {
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToClient(ScreenFxPayload.TYPE, ScreenFxPayload.CODEC,
+        event.registrar("2").playToClient(ScreenFxPayload.TYPE, ScreenFxPayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> com.scypter.shealthsystem.client.ClientFx.handle(payload)))
                 .playToClient(InspectPayload.TYPE, InspectPayload.CODEC,
                         (payload, ctx) -> ctx.enqueueWork(() -> com.scypter.shealthsystem.client.InspectScreen.open(payload)))
-                .playToServer(TreatPayload.TYPE, TreatPayload.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> TreatPayload.handle(payload, ctx)));
+                .playToServer(TreatPayload.TYPE, TreatPayload.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> TreatPayload.handle(payload, ctx)))
+                .playToServer(GiveUpPayload.TYPE, GiveUpPayload.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> {
+                    if (ctx.player() instanceof net.minecraft.server.level.ServerPlayer p) com.scypter.shealthsystem.event.Hardcore.giveUp(p);
+                }));
     }
 
     public static void fx(net.minecraft.server.level.ServerPlayer p, int kind, int ticks) {

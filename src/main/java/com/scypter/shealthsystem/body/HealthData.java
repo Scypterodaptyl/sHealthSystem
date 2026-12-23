@@ -85,6 +85,8 @@ public class HealthData implements ValueIOSerializable {
     public transient int treatHotbar = -1;
     public transient net.minecraft.world.item.Item treatItem;
 
+    public float foodHeat;
+
     public transient long lastHealTime = -1000;
     public transient long lastAidTime = -1000;
 
@@ -142,6 +144,7 @@ public class HealthData implements ValueIOSerializable {
         reactionSevere = false;
         pendingDeath = false;
         deathCause = 0;
+        foodHeat = 0;
         treatSlot = treatPart = -1;
         treatTicks = treatTotal = 0;
         dirty = true;
@@ -318,6 +321,7 @@ public class HealthData implements ValueIOSerializable {
         out.putFloat("toxicity", toxicity);
         out.putFloat("tolerance", tolerance);
         out.putInt("stim", stimTicks);
+        out.putFloat("foodHeat", foodHeat);
     }
 
     @Override
@@ -367,6 +371,7 @@ public class HealthData implements ValueIOSerializable {
         toxicity = in.getFloatOr("toxicity", 0f);
         tolerance = in.getFloatOr("tolerance", 0f);
         stimTicks = in.getIntOr("stim", 0);
+        foodHeat = in.getFloatOr("foodHeat", 0f);
         dirty = true;
     }
 

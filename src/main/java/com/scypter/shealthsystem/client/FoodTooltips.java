@@ -16,7 +16,7 @@ public final class FoodTooltips {
     public static void onTooltip(ItemTooltipEvent event) {
         var mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null || !Afflictions.isPerishable(event.getItemStack())) return;
-        float f = Afflictions.freshness(mc.level, event.getItemStack(), mc.player);
+        float f = Afflictions.freshness(mc.level, event.getItemStack());
         if (f < 0) return;
         Component c = f >= 1f ? Component.translatable("tooltip.shealthsystem.spoiled").withStyle(ChatFormatting.DARK_GREEN)
                 : f >= 0.6f ? Component.translatable("tooltip.shealthsystem.stale").withStyle(ChatFormatting.GOLD)

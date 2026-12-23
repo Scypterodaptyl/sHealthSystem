@@ -233,7 +233,7 @@ public class MedicalItem extends Item {
                 d.hp[i] = Math.max(1f, d.maxHp[i] * (kind == Kind.SURGICAL ? 0.25f : 0.4f));
                 d.fracture[i] = false;
                 d.lightBleed[i] = d.heavyBleed[i] = false;
-                if (Environment.isUnsanitary(player) && level.random.nextFloat() < 0.45f) {
+                if (Environment.isUnsanitary(player) && level.random.nextFloat() < 0.45f * com.scypter.shealthsystem.Config.infection()) {
                     d.infected = true;
                     d.fever = true;
                     player.displayClientMessage(Component.translatable("msg.shealthsystem.surgery_infected").withStyle(ChatFormatting.RED), true);

@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -20,12 +21,15 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 @EventBusSubscriber(modid = SHealthSystem.MODID, value = Dist.CLIENT)
 public final class HardcoreClient {
+    private static final int GIVE_UP_TICKS = 40;
     private static int lastSelected;
+    private static int giveUpTicks;
 
     @SubscribeEvent
     public static void registerLayers(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.HOTBAR, SHealthSystem.id("locked_hotbar"), HardcoreClient::renderHotbar);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, SHealthSystem.id("search_ring"), HardcoreClient::renderSearch);
+        event.registerAboveAll(SHealthSystem.id("coma_hint"), HardcoreClient::renderComa);
     }
 
     @SubscribeEvent
@@ -35,6 +39,9 @@ public final class HardcoreClient {
         var d = p.getData(com.scypter.shealthsystem.registry.ModAttachments.HEALTH);
         if (!p.isCreative() && !p.isSpectator())
             p.setForcedPose(d.inComa() || d.crawling() ? net.minecraft.world.entity.Pose.SWIMMING : null);
+        giveUpTicks = d.inComa() && ModKeys.GIVE_UP.isDown() ? giveUpTicks + 1 : 0;
+        if (giveUpTicks == GIVE_UP_TICKS)
+            net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(com.scypter.shealthsystem.network.GiveUpPayload.INSTANCE);
         Inventory inv = p.getInventory();
         int sel = inv.getSelectedSlot();
         if (Hardcore.locked(p, sel)) {
@@ -121,6 +128,17 @@ public final class HardcoreClient {
             g.fill(x - 1, y - 1, x + 1, y + 1, i < lit ? 0xE0F2F2F2 : 0x50000000);
         }
         g.pose().popMatrix();
+    }
+
+    private static void renderComa(GuiGraphics g, DeltaTracker delta) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.options.hideGui || mc.player.isCreative() || mc.player.isSpectator()) return;
+        var d = mc.player.getData(com.scypter.shealthsystem.registry.ModAttachments.HEALTH);
+        if (!d.inComa()) return;
+        int x = g.guiWidth() / 2, y = g.guiHeight() / 2 - 48;
+        g.drawCenteredString(mc.font, Component.translatable("hud.shealthsystem.coma_time", d.comaTicks / 20), x, y, 0xFFB8BEC6);
+        g.drawCenteredString(mc.font, Component.translatable("hud.shealthsystem.give_up", ModKeys.GIVE_UP.getTranslatedKeyMessage()), x, y + 12, 0xFF8A9098);
+        if (giveUpTicks > 0) UiKit.rect(g, x - 40, y + 25, x - 40 + 80 * Math.min(giveUpTicks, GIVE_UP_TICKS) / GIVE_UP_TICKS, y + 27, 0xFFB01818);
     }
 
     private HardcoreClient() {}
