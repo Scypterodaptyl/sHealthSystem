@@ -183,7 +183,7 @@ public final class SurvivalHandler {
 
             if (d.blood < 45f && player.isSprinting() && rnd.nextFloat() < (45f - d.blood) / 200f) faint(player, d);
 
-            if (d.anyArrow() && player.getDeltaMovement().horizontalDistanceSqr() > 0.001 && t % 100 == 0) {
+            if (d.anyArrow() && player.getKnownMovement().horizontalDistanceSqr() > 0.001 && t % 100 == 0) {
                 for (BodyPart p : BodyPart.VALUES) if (d.arrows[p.ordinal()] > 0) dead |= d.damage(p, 0.5f * d.arrows[p.ordinal()]);
             }
             if (d.anyBleeding() && t % 100 == 0) level.sendParticles(net.minecraft.core.particles.ParticleTypes.DAMAGE_INDICATOR,
@@ -230,7 +230,7 @@ public final class SurvivalHandler {
         weightMul *= 1f + d.stress / 200f;
         if (Environment.hot(player)) weightMul *= 1f + 0.12f * Environment.heavyArmor(player);
         if (d.stimTicks > 0) weightMul *= 0.1f;
-        boolean moving = player.getDeltaMovement().horizontalDistanceSqr() > 0.0004;
+        boolean moving = player.getKnownMovement().horizontalDistanceSqr() > 0.0004;
         if (player.isSprinting()) d.legStamina -= 0.7f * weightMul;
         else if (player.isCrouching() && moving) d.legStamina -= 0.08f * weightMul;
         else {
@@ -321,7 +321,7 @@ public final class SurvivalHandler {
         if (d.treatSlot == ARROW_SLOT) { tickExtraction(player, d); return; }
         if (d.treatSlot < 0) return;
         var stack = player.getInventory().getItem(d.treatSlot);
-        if (!(stack.getItem() instanceof com.scypter.shealthsystem.item.MedicalItem med) || d.treatPart < 0
+        if (!(stack.getItem() instanceof com.scypter.shealthsystem.item.MedicalItem med) || med != d.treatItem || d.treatPart < 0
                 || player.isSprinting() || player.isUsingItem()
                 || !med.canTreat(d, BodyPart.VALUES[d.treatPart])) {
             com.scypter.shealthsystem.network.TreatPayload.cancel(d);

@@ -83,6 +83,10 @@ public class HealthData implements ValueIOSerializable {
     public int treatTotal;
     public boolean treatCritical;
     public transient int treatHotbar = -1;
+    public transient net.minecraft.world.item.Item treatItem;
+
+    public transient long lastHealTime = -1000;
+    public transient long lastAidTime = -1000;
 
     public float tension;
     public transient boolean pulling;

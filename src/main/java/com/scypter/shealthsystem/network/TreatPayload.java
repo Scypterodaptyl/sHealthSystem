@@ -54,6 +54,7 @@ public record TreatPayload(int slot, int part) implements CustomPacketPayload {
         BodyPart part = BodyPart.VALUES[msg.part];
         if (!med.canTreat(d, part)) return;
         d.treatSlot = msg.slot;
+        d.treatItem = med;
         d.treatPart = msg.part;
         d.treatTotal = d.treatTicks = med.useTicks(player);
         d.treatCritical = med.kind.critical();

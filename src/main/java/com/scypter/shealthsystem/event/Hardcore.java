@@ -95,6 +95,7 @@ public final class Hardcore {
         if (p.tickCount % 70 == 0) p.level().playSound(null, p.blockPosition(), ModSounds.BREATH.get(), SoundSource.PLAYERS, 0.35f, 0.7f);
         if (d.comaTicks <= 0 || d.blood <= 0f) {
             d.comaTicks = 0;
+            if (d.blood <= 0f) d.deathCause = 2;
             d.hp[BodyPart.THORAX.ordinal()] = 0f;
             d.comaUsed = true;
             d.pendingDeath = true;
@@ -127,7 +128,7 @@ public final class Hardcore {
         if (!(event.getEntity() instanceof ServerPlayer medic) || !(tp instanceof ServerPlayer target) || event.getHand() != InteractionHand.MAIN_HAND) return;
         if (ModAttachments.get(medic).inComa()) return;
         HealthData d = ModAttachments.get(target);
-        LAST_AID.put(medic.getUUID(), medic.level().getGameTime());
+        ModAttachments.get(medic).lastAidTime = medic.level().getGameTime();
         ItemStack held = medic.getMainHandItem();
         ServerLevel level = medic.level();
         boolean used = false;
@@ -178,8 +179,7 @@ public final class Hardcore {
     public static void onUseItem(PlayerInteractEvent.RightClickItem event) {
         if (blockedHands(event.getEntity())) { event.setCanceled(true); return; }
 
-        Long aid = LAST_AID.get(event.getEntity().getUUID());
-        if (aid != null && event.getLevel().getGameTime() - aid <= 2) event.setCanceled(true);
+        if (event.getLevel().getGameTime() - ModAttachments.get(event.getEntity()).lastAidTime <= 2) event.setCanceled(true);
     }
 
     @SubscribeEvent
@@ -295,10 +295,15 @@ public final class Hardcore {
         }
     }
 
-    private static final Map<UUID, Long> LAST_AID = new HashMap<>();
     private static final Identifier CRAWL_ID = SHealthSystem.id("crawl");
     private static final Map<UUID, long[]> OPENING = new HashMap<>();
     private static final Map<UUID, BlockPos> OPENING_POS = new HashMap<>();
+
+    @SubscribeEvent
+    public static void onLogout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
+        OPENING.remove(event.getEntity().getUUID());
+        OPENING_POS.remove(event.getEntity().getUUID());
+    }
 
     @SubscribeEvent
     public static void onTick(PlayerTickEvent.Post event) {
@@ -322,7 +327,7 @@ public final class Hardcore {
             if (crawl) speed.addOrUpdateTransientModifier(new AttributeModifier(CRAWL_ID, -0.7, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
             else speed.removeModifier(CRAWL_ID);
         }
-        if (crawl && t % 8 == 0 && p.getDeltaMovement().horizontalDistanceSqr() > 0.0001)
+        if (crawl && t % 8 == 0 && p.getKnownMovement().horizontalDistanceSqr() > 0.0001)
             level.sendParticles(new DustParticleOptions(0x7A0A0A, 1.4f), p.getX(), p.getY() + 0.05, p.getZ(), 3, 0.2, 0.0, 0.2, 0);
 
         int burns = d.burnCount();
@@ -351,7 +356,7 @@ public final class Hardcore {
         long[] op = OPENING.get(p.getUUID());
         if (op != null) {
             BlockPos pos = OPENING_POS.get(p.getUUID());
-            if (pos == null || p.distanceToSqr(Vec3.atCenterOf(pos)) > 25 || p.getDeltaMovement().horizontalDistanceSqr() > 0.01) {
+            if (pos == null || p.distanceToSqr(Vec3.atCenterOf(pos)) > 25 || p.getKnownMovement().horizontalDistanceSqr() > 0.01) {
                 OPENING.remove(p.getUUID());
                 OPENING_POS.remove(p.getUUID());
                 com.scypter.shealthsystem.network.ModNetwork.fx(p, com.scypter.shealthsystem.network.ScreenFxPayload.SEARCH, 0);
@@ -512,7 +517,7 @@ public final class Hardcore {
         for (int i = 0; i < from.items.size(); i++) to.items.set(i, from.items.get(i).copy());
     }
 
-    private static boolean keepInv(ServerPlayer p) {
+    static boolean keepInv(ServerPlayer p) {
         return p.level().getGameRules().get(net.minecraft.world.level.gamerules.GameRules.KEEP_INVENTORY);
     }
 

@@ -160,7 +160,7 @@ public final class Afflictions {
         Zombie z = EntityType.ZOMBIE.create(level, EntitySpawnReason.CONVERSION);
         if (z == null) return;
         z.snapTo(p.getX(), p.getY(), p.getZ(), p.getYRot(), p.getXRot());
-        for (EquipmentSlot slot : EquipmentSlot.VALUES) {
+        if (!Hardcore.keepInv(p)) for (EquipmentSlot slot : EquipmentSlot.VALUES) {
             if (slot.getType() != EquipmentSlot.Type.HUMANOID_ARMOR && slot.getType() != EquipmentSlot.Type.HAND) continue;
             ItemStack s = p.getItemBySlot(slot);
             if (s.isEmpty()) continue;

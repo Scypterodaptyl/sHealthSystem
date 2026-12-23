@@ -50,8 +50,8 @@ public class DiagnosticItem extends Item {
 
     @Override
     public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
-        if (!stethoscope || !(target instanceof ServerPlayer other)) return InteractionResult.PASS;
-        if (player instanceof ServerPlayer sp) InspectPayload.send(sp, other, true);
+        if (!stethoscope || !(target instanceof Player)) return InteractionResult.PASS;
+        if (player instanceof ServerPlayer sp && target instanceof ServerPlayer other) InspectPayload.send(sp, other, true);
         return InteractionResult.SUCCESS;
     }
 

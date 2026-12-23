@@ -44,10 +44,10 @@ public final class DamageHandler {
 
     public static final float DAMAGE_SCALE = 5f;
     public static final float HEAL_SCALE = 1f;
-    private static final java.util.Map<java.util.UUID, Long> LAST_HEAL = new java.util.HashMap<>();
 
     private static boolean isOwnLethal(DamageSource src) {
-        return src.is(ModDamageTypes.FATAL_WOUND) || src.is(ModDamageTypes.LIMB_FAILURE);
+        return src.is(ModDamageTypes.FATAL_WOUND) || src.is(ModDamageTypes.LIMB_FAILURE)
+                || src.is(ModDamageTypes.BLOOD_LOSS) || src.is(ModDamageTypes.ZOMBIE_VIRUS);
     }
 
     @SubscribeEvent
@@ -64,7 +64,9 @@ public final class DamageHandler {
         if (isOwnLethal(src)) return;
         HealthData d = ModAttachments.get(player);
         float raw = event.getNewDamage();
-        if (raw <= 0 || player.isCreative() || player.isSpectator()) {
+        boolean invulnerable = player.isCreative() || player.isSpectator();
+        if (invulnerable && src.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+        if (raw <= 0 || invulnerable) {
             event.setNewDamage(0);
             return;
         }
@@ -352,9 +354,8 @@ public final class DamageHandler {
         if (d.infected || d.anyArrow()) return;
 
         long now = player.level().getGameTime();
-        Long last = LAST_HEAL.get(player.getUUID());
-        if (last != null && now - last < 60) return;
-        LAST_HEAL.put(player.getUUID(), now);
+        if (now - d.lastHealTime < 60) return;
+        d.lastHealTime = now;
         d.heal(Math.min(1.5f, event.getAmount() * HEAL_SCALE) * (d.anyBurn() ? 0.5f : 1f));
         syncVanillaHealth(player, d);
     }
@@ -365,6 +366,7 @@ public final class DamageHandler {
         HealthData d = ModAttachments.get(player);
         double dist = event.getDistance();
         var rnd = player.getRandom();
+        float cushion = Math.min(1f, event.getDamageMultiplier());
         boolean boots = !player.getItemBySlot(EquipmentSlot.FEET).isEmpty();
         if (boots) event.setDamageMultiplier(event.getDamageMultiplier() * 0.8f);
 
@@ -377,6 +379,7 @@ public final class DamageHandler {
         if (zone == WeightZone.YELLOW && dist >= 2.0) chance += 0.15f + (float) (dist - 2.0) * 0.08f;
         if (zone == WeightZone.RED && dist >= 2.0) chance = 1f;
         if (boots && zone != WeightZone.RED) chance *= 0.6f;
+        chance *= cushion;
         if (chance > 0 && rnd.nextFloat() < chance) {
             fracture(player, d, rnd.nextBoolean() ? BodyPart.LEFT_LEG : BodyPart.RIGHT_LEG);
             if (dist >= 8 && rnd.nextFloat() < 0.4f) fracture(player, d, rnd.nextBoolean() ? BodyPart.LEFT_ARM : BodyPart.RIGHT_ARM);

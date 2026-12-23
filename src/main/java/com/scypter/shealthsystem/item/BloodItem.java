@@ -60,7 +60,7 @@ public class BloodItem extends Item {
         if (!(target instanceof Player other) || !other.isAlive()) return InteractionResult.PASS;
         if (!filled && !other.isShiftKeyDown()) {
             if (!player.level().isClientSide()) player.displayClientMessage(Component.translatable("msg.shealthsystem.donor_must_crouch", other.getName()).withStyle(ChatFormatting.GRAY), true);
-            return InteractionResult.FAIL;
+            return InteractionResult.CONSUME;
         }
         if (!player.level().isClientSide()) {
             TARGETS.put(player.getUUID(), other.getUUID());

@@ -72,6 +72,7 @@ public class RemainsBlockEntity extends BlockEntity implements Container {
         setChanged();
     }
 
+    @Override public boolean canPlaceItem(int slot, ItemStack stack) { return false; }
     @Override public boolean stillValid(Player player) { return Container.stillValidBlockEntity(this, player); }
     @Override public void clearContent() { items.clear(); }
 
