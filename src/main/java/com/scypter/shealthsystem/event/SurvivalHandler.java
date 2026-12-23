@@ -197,7 +197,7 @@ public final class SurvivalHandler {
 
         if (d.painkillerTicks > 0 && t % 80 == 0) {
             dead |= d.disperse(1f);
-            d.hydration = Math.max(0, d.hydration - 2.5f);
+            d.hydration = Math.max(0, d.hydration - 1f);
         }
 
         float thirstRate = 0.0012f;
