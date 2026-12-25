@@ -202,6 +202,7 @@ public class InspectScreen extends Screen {
             else if (d.lightBleed[i]) icon(g, StatusList.BLEED, ix -= 11, y - 1, 0xFFFF8A80);
             if (d.fracture[i]) icon(g, StatusList.FRACTURE, ix -= 11, y - 1, 0xFFFFFFFF);
             if (d.arrows[i] > 0) icon(g, StatusList.BLEED, ix -= 11, y - 1, 0xFFE8C080);
+            if (d.dirtyDressing(i)) icon(g, StatusList.BLEED, ix -= 11, y - 1, 0xFFA88A50);
             if (d.freshWound[i] > 0) icon(g, StatusList.TOURNIQUET, ix -= 11, y - 1, 0xFFF0A040);
             y += 12;
         }

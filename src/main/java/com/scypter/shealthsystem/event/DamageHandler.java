@@ -177,11 +177,11 @@ public final class DamageHandler {
                     float k = lastArmored ? 0.6f : (part == BodyPart.LEFT_ARM || part == BodyPart.RIGHT_ARM ? 1.3f : 1f);
                     if (alive && rnd.nextFloat() < Math.min(0.35f, amount / 50f) * k) d.heavyBleed[i] = true;
                     else if (rnd.nextFloat() < Math.min(0.75f, amount / 20f) * k) d.lightBleed[i] = true;
-                    if (part.isLimb() && amount >= 25f && rnd.nextFloat() < 0.03f * Config.fracture()) fracture(player, d, part);
+                    if (part.isLimb() && amount >= 25f && rnd.nextFloat() < 0.03f * Config.fracture() * d.fractureRisk(part)) fracture(player, d, part);
                 }
                 case BLUNT -> {
                     if (rnd.nextFloat() < Math.min(0.3f, amount / 40f) * (lastArmored ? 0.2f : 1f)) d.lightBleed[i] = true;
-                    if (part.isLimb() && amount >= 15f && rnd.nextFloat() < Math.min(0.45f, amount / 70f) * Config.fracture()) fracture(player, d, part);
+                    if (part.isLimb() && amount >= 15f && rnd.nextFloat() < Math.min(0.45f, amount / 70f) * Config.fracture() * d.fractureRisk(part)) fracture(player, d, part);
                     if (part == BodyPart.HEAD && amount >= 6f) d.concussionTicks = Math.max(d.concussionTicks, 160);
                     if (amount >= 25f && d.shockTicks <= 0) d.shockTicks = 160;
                 }
@@ -192,7 +192,7 @@ public final class DamageHandler {
                 default -> {
                     if (alive && rnd.nextFloat() < Math.min(0.30f, amount / 60f)) d.heavyBleed[i] = true;
                     else if (rnd.nextFloat() < Math.min(0.6f, amount / 25f)) d.lightBleed[i] = true;
-                    if (part.isLimb() && amount >= 25f && rnd.nextFloat() < 0.15f * Config.fracture()) fracture(player, d, part);
+                    if (part.isLimb() && amount >= 25f && rnd.nextFloat() < 0.15f * Config.fracture() * d.fractureRisk(part)) fracture(player, d, part);
                 }
             }
             if (src.getEntity() instanceof Zombie z && !(z instanceof net.minecraft.world.entity.monster.zombie.ZombifiedPiglin)
@@ -214,7 +214,7 @@ public final class DamageHandler {
             d.tinnitusTicks = Math.max(d.tinnitusTicks, 100 + rnd.nextInt(100));
             d.concussionTicks = Math.max(d.concussionTicks, 160);
             for (BodyPart p : BodyPart.VALUES) {
-                if (p.isLimb() && rnd.nextFloat() < Math.min(0.35f, amount / 120f) * Config.fracture()) fracture(player, d, p);
+                if (p.isLimb() && rnd.nextFloat() < Math.min(0.35f, amount / 120f) * Config.fracture() * d.fractureRisk(p)) fracture(player, d, p);
                 if (rnd.nextFloat() < 0.25f) d.lightBleed[p.ordinal()] = true;
             }
         }
@@ -380,9 +380,10 @@ public final class DamageHandler {
         if (zone == WeightZone.YELLOW && dist >= 2.0) chance += 0.15f + (float) (dist - 2.0) * 0.08f;
         if (zone == WeightZone.RED && dist >= 2.0) chance = 1f;
         if (boots && zone != WeightZone.RED) chance *= 0.6f;
-        chance *= cushion * Config.fracture();
+        BodyPart leg = rnd.nextBoolean() ? BodyPart.LEFT_LEG : BodyPart.RIGHT_LEG;
+        chance *= cushion * Config.fracture() * d.fractureRisk(leg);
         if (chance > 0 && rnd.nextFloat() < chance) {
-            fracture(player, d, rnd.nextBoolean() ? BodyPart.LEFT_LEG : BodyPart.RIGHT_LEG);
+            fracture(player, d, leg);
             if (dist >= 8 && rnd.nextFloat() < 0.4f) fracture(player, d, rnd.nextBoolean() ? BodyPart.LEFT_ARM : BodyPart.RIGHT_ARM);
         }
     }

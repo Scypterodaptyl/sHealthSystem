@@ -45,6 +45,7 @@ public final class ModItems {
     public static final DeferredItem<MedicalItem> IV_BAG = med("iv_bag", Kind.IV_BAG, 4);
     public static final DeferredItem<MedicalItem> SALINE = med("saline", Kind.SALINE, 4);
     public static final DeferredItem<MedicalItem> BURN_GEL = med("burn_gel", Kind.BURN_GEL, 8);
+    public static final DeferredItem<MedicalItem> SCAR_OINTMENT = med("scar_ointment", Kind.SCAR_OINTMENT, 4);
     public static final DeferredItem<Item> DEFIBRILLATOR = ITEMS.registerItem("defibrillator", Item::new, () -> new Item.Properties().stacksTo(1).durability(12));
     public static final DeferredItem<Item> MEDICAL_CASE = ITEMS.registerItem("medical_case", com.scypter.shealthsystem.item.MedicalCaseItem::new, () -> new Item.Properties().stacksTo(1)
             .component(net.minecraft.core.component.DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.EMPTY));

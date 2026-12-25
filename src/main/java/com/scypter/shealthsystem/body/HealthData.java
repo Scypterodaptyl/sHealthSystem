@@ -12,6 +12,14 @@ public class HealthData implements ValueIOSerializable {
 
     public final float[] hp = new float[N];
     public final float[] maxHp = new float[N];
+
+    public static final int DRESSING_CLEAN = 20 * 60 * 6, WOUND_HEAL = 20 * 60 * 10, SCAR_HEAL = 24000, MAX_SCARS = 3;
+    /** Age of the bandage in ticks, 0 without one. */
+    public final int[] dressing = new int[N];
+    public final int[] woundTicks = new int[N];
+    public final int[] scar = new int[N];
+    /** Ticks left of a scar treatment, 0 when not treated. */
+    public final int[] scarHeal = new int[N];
     public final boolean[] lightBleed = new boolean[N];
     public final boolean[] heavyBleed = new boolean[N];
     public final boolean[] fracture = new boolean[N];
@@ -91,6 +99,8 @@ public class HealthData implements ValueIOSerializable {
 
     public transient long lastHealTime = -1000;
     public transient long lastAidTime = -1000;
+    public transient long lastScentTime = -10000;
+    public transient boolean moonWarned;
 
     public float tension;
     public transient boolean pulling;
@@ -120,6 +130,7 @@ public class HealthData implements ValueIOSerializable {
             freshWound[p.ordinal()] = 0;
             arrows[p.ordinal()] = 0;
             burn[p.ordinal()] = false;
+            dressing[p.ordinal()] = woundTicks[p.ordinal()] = scar[p.ordinal()] = scarHeal[p.ordinal()] = 0;
         }
         comaTicks = 0;
         comaAdrenaline = false;
@@ -176,6 +187,28 @@ public class HealthData implements ValueIOSerializable {
 
     public boolean anyFracture() { for (boolean b : fracture) if (b) return true; return false; }
     public boolean anyBleeding() { for (int i = 0; i < N; i++) if (lightBleed[i] || heavyBleed[i]) return true; return false; }
+
+    public boolean dirtyDressing(int i) { return dressing[i] >= DRESSING_CLEAN; }
+    public boolean anyDirtyDressing() { for (int i = 0; i < N; i++) if (dirtyDressing(i)) return true; return false; }
+
+    /** Puts a fresh bandage on; a new wound starts healing from scratch. */
+    public void dress(int i, boolean newWound) {
+        dressing[i] = 1;
+        if (newWound || woundTicks[i] <= 0) woundTicks[i] = WOUND_HEAL;
+        dirty = true;
+    }
+
+    public void addScar(int i) { scar[i] = Math.min(MAX_SCARS, scar[i] + 1); scarHeal[i] = 0; dirty = true; }
+    public boolean scarred(BodyPart p) { return scar[p.ordinal()] > 0 || maxHp[p.ordinal()] < p.baseMax - 0.01f; }
+    public float fractureRisk(BodyPart p) { return 1f + 0.5f * scar[p.ordinal()]; }
+
+    public void healScar(BodyPart p) {
+        int i = p.ordinal();
+        maxHp[i] = scar[i] > 1 ? maxHp[i] + (p.baseMax - maxHp[i]) / scar[i] : p.baseMax;
+        scar[i] = Math.max(0, scar[i] - 1);
+        scarHeal[i] = 0;
+        dirty = true;
+    }
 
     public boolean overdosed() { return toxicity >= OVERDOSE; }
 
@@ -290,6 +323,10 @@ public class HealthData implements ValueIOSerializable {
             c.putInt("fw", freshWound[i]);
             c.putInt("ar", arrows[i]);
             c.putBoolean("bu", burn[i]);
+            c.putInt("dr", dressing[i]);
+            c.putInt("wt", woundTicks[i]);
+            c.putInt("sc", scar[i]);
+            c.putInt("sh", scarHeal[i]);
         }
         out.putInt("coma", comaTicks);
         out.putInt("shock", shockTicks);
@@ -340,6 +377,10 @@ public class HealthData implements ValueIOSerializable {
             freshWound[i] = c.getIntOr("fw", 0);
             arrows[i] = c.getIntOr("ar", 0);
             burn[i] = c.getBooleanOr("bu", false);
+            dressing[i] = c.getIntOr("dr", 0);
+            woundTicks[i] = c.getIntOr("wt", 0);
+            scar[i] = c.getIntOr("sc", 0);
+            scarHeal[i] = c.getIntOr("sh", 0);
         }
         comaTicks = in.getIntOr("coma", 0);
         shockTicks = in.getIntOr("shock", 0);
@@ -382,9 +423,12 @@ public class HealthData implements ValueIOSerializable {
         for (int i = 0; i < N; i++) {
             buf.writeFloat(hp[i]);
             buf.writeFloat(maxHp[i]);
-            int flags = (lightBleed[i] ? 1 : 0) | (heavyBleed[i] ? 2 : 0) | (fracture[i] ? 4 : 0) | (freshWound[i] > 0 ? 8 : 0) | (burn[i] ? 16 : 0);
+            int flags = (lightBleed[i] ? 1 : 0) | (heavyBleed[i] ? 2 : 0) | (fracture[i] ? 4 : 0) | (freshWound[i] > 0 ? 8 : 0) | (burn[i] ? 16 : 0)
+                    | (dressing[i] > 0 ? 32 : 0) | (dirtyDressing(i) ? 64 : 0);
             buf.writeByte(flags);
             buf.writeByte(arrows[i]);
+            buf.writeByte(scar[i]);
+            buf.writeVarInt(scarHeal[i]);
         }
         buf.writeFloat(hydration);
         buf.writeFloat(legStamina);
@@ -440,6 +484,9 @@ public class HealthData implements ValueIOSerializable {
             d.freshWound[i] = (f & 8) != 0 ? 1 : 0;
             d.burn[i] = (f & 16) != 0;
             d.arrows[i] = buf.readByte();
+            d.dressing[i] = (f & 64) != 0 ? DRESSING_CLEAN : (f & 32) != 0 ? 1 : 0;
+            d.scar[i] = buf.readByte();
+            d.scarHeal[i] = buf.readVarInt();
         }
         d.hydration = buf.readFloat();
         d.legStamina = buf.readFloat();

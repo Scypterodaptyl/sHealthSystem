@@ -122,6 +122,11 @@ public final class Hardcore {
         d.comaTicks = 0;
         d.comaAdrenaline = false;
         int t = BodyPart.THORAX.ordinal();
+        if (Config.scars() && d.scar[t] < HealthData.MAX_SCARS) {
+            d.maxHp[t] *= 0.9f;
+            d.addScar(t);
+            target.displayClientMessage(Component.translatable("msg.shealthsystem.scar", Component.translatable("part.shealthsystem.thorax")).withStyle(ChatFormatting.GRAY), false);
+        }
         d.hp[t] = Math.max(d.hp[t], d.maxHp[t] * 0.2f);
         d.shockTicks = 200;
         d.concussionTicks = Math.max(d.concussionTicks, 300);
@@ -168,7 +173,7 @@ public final class Hardcore {
                 case BANDAGE, TOURNIQUET -> {
                     for (int i = 0; i < HealthData.N; i++) {
                         if (med.kind == MedicalItem.Kind.TOURNIQUET && d.heavyBleed[i]) { d.heavyBleed[i] = false; used = true; break; }
-                        if (med.kind == MedicalItem.Kind.BANDAGE && d.lightBleed[i]) { d.lightBleed[i] = false; used = true; break; }
+                        if (med.kind == MedicalItem.Kind.BANDAGE && d.lightBleed[i]) { d.lightBleed[i] = false; if (Config.dirtyBandages()) d.dress(i, true); used = true; break; }
                     }
                     if (used) level.playSound(null, target.blockPosition(), med.loopSoundEvent(), SoundSource.PLAYERS, 1f, 1f);
                 }
@@ -544,9 +549,11 @@ public final class Hardcore {
     @SubscribeEvent
     public static void onJoin(EntityJoinLevelEvent event) {
         if (event.loadedFromDisk() || !(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof Monster m)) return;
-        if (m.getTags().contains(ELITE) || level.random.nextFloat() >= 0.07f) return;
+        if (m.getTags().contains(ELITE)) return;
         BlockPos pos = m.blockPosition();
-        if (level.getMaxLocalRawBrightness(pos) > 2 || (level.canSeeSky(pos) && pos.getY() > 40)) return;
+        boolean moon = Threats.fullMoon(level, pos);
+        if (level.random.nextFloat() >= (moon ? Threats.FULL_MOON_ELITES : 0.07f)) return;
+        if (!moon && (level.getMaxLocalRawBrightness(pos) > 2 || (level.canSeeSky(pos) && pos.getY() > 40))) return;
         m.addTag(ELITE);
         var follow = m.getAttribute(Attributes.FOLLOW_RANGE);
         if (follow != null) follow.setBaseValue(Math.max(follow.getBaseValue(), 48));

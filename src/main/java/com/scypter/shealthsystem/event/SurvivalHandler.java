@@ -94,6 +94,14 @@ public final class SurvivalHandler {
             d.infected = true;
             d.dirty = true;
         }
+        for (BodyPart part : BodyPart.VALUES) {
+            int i = part.ordinal();
+            if (d.scarHeal[i] > 0 && --d.scarHeal[i] == 0) {
+                d.healScar(part);
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("msg.shealthsystem.scar_healed", net.minecraft.network.chat.Component.translatable("part.shealthsystem." + part.id)).withStyle(net.minecraft.ChatFormatting.GREEN), false);
+            }
+            if (d.dressing[i] > 0 && t % 20 == 0) tickDressing(player, d, part);
+        }
         if (d.bloodType < 0) { d.bloodType = com.scypter.shealthsystem.body.BloodType.random(rnd); d.dirty = true; }
 
         if (d.reactionTicks > 0) {
@@ -265,6 +273,7 @@ public final class SurvivalHandler {
             d.armStamina += food <= 6 ? 0.1f : 0.5f;
         }
         d.armStamina = clamp100(d.armStamina);
+        if (Config.hardNights()) d.armStamina = Math.min(d.armStamina, 100f - 40f * d.fatigue());
 
         if (player.isBlocking()) {
             BodyPart shieldArm = armFor(player, player.getUsedItemHand());
@@ -312,6 +321,24 @@ public final class SurvivalHandler {
         if (!d.canSprint(food) && player.isSprinting() && t % 10 == 0) d.dirty = true;
         applyModifiers(player, d);
         syncIfDirty(player, d);
+    }
+
+    private static void tickDressing(ServerPlayer player, HealthData d, BodyPart part) {
+        int i = part.ordinal();
+        if (!Config.dirtyBandages()) { d.dressing[i] = d.woundTicks[i] = 0; d.dirty = true; return; }
+        if (!d.dirtyDressing(i)) {
+            boolean messy = d.wetness > 60f || Environment.isUnsanitary(player);
+            d.dressing[i] += messy ? 40 : 20;
+            if (!d.lightBleed[i] && !d.heavyBleed[i]) d.woundTicks[i] -= 20;
+            if (d.woundTicks[i] <= 0) { d.dressing[i] = d.woundTicks[i] = 0; d.dirty = true; return; }
+            if (d.dirtyDressing(i)) {
+                d.dirty = true;
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("msg.shealthsystem.dirty_bandage", net.minecraft.network.chat.Component.translatable("part.shealthsystem." + part.id)).withStyle(net.minecraft.ChatFormatting.GOLD), true);
+            }
+        } else if (!d.infected && d.pendingInfectionTicks <= 0 && player.getRandom().nextFloat() < 0.005f * Config.infection()) {
+            d.pendingInfectionTicks = 20 * 60;
+            d.dirty = true;
+        }
     }
 
     private static void tickTreatment(ServerPlayer player, HealthData d) {

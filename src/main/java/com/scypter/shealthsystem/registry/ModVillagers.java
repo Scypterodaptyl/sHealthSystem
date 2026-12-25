@@ -42,6 +42,7 @@ public final class ModVillagers {
         t.get(4).addAll(List.of(new ItemsForEmeralds(ModItems.ANTIBIOTICS.get(), 8, 1, 6, 15), new ItemsForEmeralds(ModItems.BURN_GEL.get(), 4, 1, 15),
                 new ItemsForEmeralds(ModItems.IFAK.get(), 14, 1, 3, 15)));
         t.get(5).addAll(List.of(new ItemsForEmeralds(ModItems.MORPHINE.get(), 10, 1, 4, 30), new ItemsForEmeralds(ModItems.SURGICAL_KIT.get(), 20, 1, 3, 30),
+                new ItemsForEmeralds(ModItems.SCAR_OINTMENT.get(), 28, 1, 2, 30),
                 new ItemsForEmeralds(ModItems.ANTIVIRAL.get(), 32, 1, 2, 30)));
     }
 

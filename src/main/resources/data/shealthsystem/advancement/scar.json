@@ -1,0 +1,20 @@
+{
+  "parent": "shealthsystem:surgery",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "shealthsystem:scar_ointment"
+    },
+    "title": {
+      "translate": "advancement.shealthsystem.scar"
+    },
+    "description": {
+      "translate": "advancement.shealthsystem.scar.desc"
+    },
+    "frame": "goal"
+  }
+}

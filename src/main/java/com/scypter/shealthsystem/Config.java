@@ -14,6 +14,10 @@ public final class Config {
     private static final ModConfigSpec.BooleanValue SPOILAGE = flag("foodSpoilage", "Cooked food spoils over time");
     private static final ModConfigSpec.BooleanValue CONTAINER_DELAY = flag("containerDelay", "Opening containers takes time");
     private static final ModConfigSpec.BooleanValue COMA = flag("coma", "Fall into a coma instead of dying at once");
+    private static final ModConfigSpec.BooleanValue SCARS = flag("scars", "Coma and surgery leave scars that break more easily");
+    private static final ModConfigSpec.BooleanValue DIRTY_BANDAGES = flag("dirtyBandages", "Bandages get dirty and have to be changed");
+    private static final ModConfigSpec.BooleanValue BLOOD_SCENT = flag("bloodScent", "Monsters follow the smell of blood");
+    private static final ModConfigSpec.BooleanValue HARD_NIGHTS = flag("hardNights", "More elite monsters on a full moon, hands shake harder without sleep");
     private static final ModConfigSpec.DoubleValue COMA_WAKE = B.comment("Chance to wake up alone when the coma ends, if not bleeding and blood is at least 30")
             .translation("shealthsystem.configuration.comaWakeChance").defineInRange("comaWakeChance", 0.15, 0.0, 1.0);
 
@@ -28,6 +32,10 @@ public final class Config {
     public static boolean spoilage() { return get(SPOILAGE); }
     public static boolean containerDelay() { return get(CONTAINER_DELAY); }
     public static boolean coma() { return get(COMA); }
+    public static boolean scars() { return get(SCARS); }
+    public static boolean dirtyBandages() { return get(DIRTY_BANDAGES); }
+    public static boolean bloodScent() { return get(BLOOD_SCENT); }
+    public static boolean hardNights() { return get(HARD_NIGHTS); }
     public static float comaWakeChance() { return get(COMA_WAKE); }
 
     private static float get(ModConfigSpec.DoubleValue v) { return (float) (double) (SPEC.isLoaded() ? v.get() : v.getDefault()); }

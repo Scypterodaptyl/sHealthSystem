@@ -75,7 +75,7 @@ public final class ClientEvents {
         else if (aiming && d.armStamina < 30f) amp += 0.6f;
         if (d.stress > 40f) amp += (d.stress - 40f) / 60f * (aiming ? 0.8f : 0.3f);
         if (d.concussionTicks > 0) amp += 0.6f;
-        amp += d.fatigue() * (aiming ? 1.0f : 0.35f);
+        amp += d.fatigue() * (aiming ? 1.0f : 0.35f) * (com.scypter.shealthsystem.Config.hardNights() ? 2.2f : 1f);
         if (d.zombieStage >= 3) amp += aiming ? 2.0f : 0.8f;
         if (d.overdosed()) amp += aiming ? 1.8f : 0.7f;
         if (d.shivering()) amp += d.hypothermia() ? (aiming ? 2.2f : 1.0f) : (aiming ? 1.0f : 0.4f);

@@ -34,6 +34,7 @@ public final class StatusList {
         else if (d.pendingInfectionTicks > 0) l.add(new Entry(INFECTION, 0xFFCDBB76, "dirty_wound", -1));
         if (d.parasiteTicks > 0) l.add(new Entry(PARASITES, 0xFF7DB04E, "parasites", -1));
         if (d.inComa()) l.add(new Entry(SHOCK, 0xFFB01818, "coma", d.comaTicks / 20));
+        if (d.anyDirtyDressing()) l.add(new Entry(BLEED, 0xFFA88A50, "dirty_bandage", -1));
         if (d.anyBurn()) l.add(new Entry(FEVER, 0xFFFF9030, "burn", -1));
         if (d.withdrawal() > 0f) l.add(new Entry(STRESS, 0xFFB060D0, "withdrawal", -1));
         else if (d.addiction >= 25f) l.add(new Entry(PAINKILLER, 0xFF9A7AA8, "dependency", -1));

@@ -51,7 +51,7 @@ public final class HealthCommand {
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(parts, b))
                         .executes(ctx -> { mod(ctx).fracture[part(ctx).ordinal()] = true; return 1; })))
                 .then(Commands.literal("set").then(Commands.argument("stat", StringArgumentType.word())
-                        .suggests((c, b) -> SharedSuggestionProvider.suggest(new String[]{"hydration", "stress", "legStamina", "armStamina", "tinnitus", "concussion", "shock", "infected", "blood", "awake", "zombie", "poison", "arrow_left_leg", "arrow_thorax", "toxicity", "tolerance", "bloodKnown", "coma", "burn_left_arm", "addiction", "sinceDose", "wetness", "bodyTemp", "parasites"}, b))
+                        .suggests((c, b) -> SharedSuggestionProvider.suggest(new String[]{"hydration", "stress", "legStamina", "armStamina", "tinnitus", "concussion", "shock", "infected", "blood", "awake", "zombie", "poison", "arrow_left_leg", "arrow_thorax", "toxicity", "tolerance", "bloodKnown", "coma", "burn_left_arm", "addiction", "sinceDose", "wetness", "bodyTemp", "parasites", "scar_left_leg", "bandage_left_arm"}, b))
                         .then(Commands.argument("value", FloatArgumentType.floatArg(0)).executes(ctx -> {
                             HealthData d = mod(ctx);
                             float v = FloatArgumentType.getFloat(ctx, "value");
@@ -75,6 +75,8 @@ public final class HealthCommand {
                                 case "wetness" -> d.wetness = v;
                                 case "bodyTemp" -> d.bodyTemp = v;
                                 case "parasites" -> d.parasiteTicks = v > 0 ? 1 : 0;
+                                case "scar_left_leg" -> d.scar[BodyPart.LEFT_LEG.ordinal()] = Math.min(HealthData.MAX_SCARS, (int) v);
+                                case "bandage_left_arm" -> { d.dress(BodyPart.LEFT_ARM.ordinal(), true); d.dressing[BodyPart.LEFT_ARM.ordinal()] = Math.max(1, (int) v); }
                                 case "awake" -> d.awakeTicks = (int) v;
                                 case "zombie" -> { d.zombieStage = (int) v; d.zombieTicks = 20 * 60; }
                                 case "poison" -> d.poisonTicks = (int) v;

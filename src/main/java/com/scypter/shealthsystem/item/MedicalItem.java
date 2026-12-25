@@ -46,6 +46,7 @@ public class MedicalItem extends Item {
         IV_BAG(160, Anim.INJECT, 0),
         SALINE(120, Anim.INJECT, 0),
         BURN_GEL(50, Anim.OINTMENT, 0),
+        SCAR_OINTMENT(200, Anim.OINTMENT, 0),
 
         POCKET(40, Anim.MEDKIT, 100),
         CAR(60, Anim.MEDKIT, 220),
@@ -78,7 +79,7 @@ public class MedicalItem extends Item {
         public boolean stopsHeavy() { return this == IFAK || this == FIELD || this == TRAUMA; }
         public boolean fixesFracture() { return this == TRAUMA; }
         public boolean targeted() {
-            return switch (this) { case BANDAGE, TOURNIQUET, SPLINT, BURN_GEL, SURGICAL, FIELD_SURGERY, POCKET, CAR, IFAK, FIELD, TRAUMA -> true; default -> false; };
+            return switch (this) { case BANDAGE, TOURNIQUET, SPLINT, BURN_GEL, SCAR_OINTMENT, SURGICAL, FIELD_SURGERY, POCKET, CAR, IFAK, FIELD, TRAUMA -> true; default -> false; };
         }
     }
 
@@ -94,13 +95,14 @@ public class MedicalItem extends Item {
     public boolean canTreat(HealthData d, BodyPart p) {
         int i = p.ordinal();
         return switch (kind) {
-            case BANDAGE -> d.lightBleed[i] || d.burn[i];
+            case BANDAGE -> d.lightBleed[i] || d.burn[i] || d.dirtyDressing(i);
+            case SCAR_OINTMENT -> d.scarred(p) && d.scarHeal[i] <= 0;
             case BURN_GEL -> d.burn[i];
             case TOURNIQUET -> d.heavyBleed[i];
             case SPLINT -> d.fracture[i];
             case SURGICAL, FIELD_SURGERY -> !p.vital && d.blacked(p);
             case POCKET, CAR, IFAK, FIELD, TRAUMA -> !d.blacked(p) && (d.hp(p) < d.max(p)
-                    || (kind.stopsLight() && d.lightBleed[i]) || (kind.stopsHeavy() && d.heavyBleed[i])
+                    || (kind.stopsLight() && (d.lightBleed[i] || d.dirtyDressing(i))) || (kind.stopsHeavy() && d.heavyBleed[i])
                     || (kind.fixesFracture() && d.fracture[i]));
             default -> true;
         };
@@ -117,7 +119,8 @@ public class MedicalItem extends Item {
             if (d.heavyBleed[i]) score += 10000;
             if (d.lightBleed[i]) score += 5000;
             if (d.fracture[i]) score += 2000;
-            if (kind == Kind.BANDAGE && d.burn[i] && !d.lightBleed[i]) score -= 20000;
+            if (d.dirtyDressing(i)) score += 1000;
+            if (kind == Kind.BANDAGE && d.burn[i] && !d.lightBleed[i] && !d.dirtyDressing(i)) score -= 20000;
             if (score > bestScore) { bestScore = score; best = p; }
         }
         return best;
@@ -209,13 +212,20 @@ public class MedicalItem extends Item {
         award(medic, player, d, i);
         switch (kind) {
             case BANDAGE -> {
-                if (d.burn[i] && !d.lightBleed[i]) {
+                boolean change = !d.lightBleed[i] && d.dirtyDressing(i);
+                if (d.burn[i] && !d.lightBleed[i] && !change) {
 
                     d.damage(target, 2f);
                     if (d.pendingInfectionTicks <= 0 && !d.infected) d.pendingInfectionTicks = 20 * 60;
                     player.displayClientMessage(Component.translatable("msg.shealthsystem.bandage_burn").withStyle(ChatFormatting.RED), true);
-                } else { d.lightBleed[i] = false; d.heal(2f); }
+                } else {
+                    if (com.scypter.shealthsystem.Config.dirtyBandages()) d.dress(i, !change);
+                    else d.dressing[i] = d.woundTicks[i] = 0;
+                    d.lightBleed[i] = false;
+                    if (!change) d.heal(2f);
+                }
             }
+            case SCAR_OINTMENT -> d.scarHeal[i] = HealthData.SCAR_HEAL;
             case BURN_GEL -> { d.burn[i] = false; d.heal(3f); }
             case TOURNIQUET -> { d.heavyBleed[i] = false; d.freshWound[i] = 20 * 150; }
             case SPLINT -> d.fracture[i] = false;
@@ -239,6 +249,8 @@ public class MedicalItem extends Item {
                 d.hp[i] = Math.max(1f, d.maxHp[i] * (kind == Kind.SURGICAL ? 0.25f : 0.4f));
                 d.fracture[i] = false;
                 d.lightBleed[i] = d.heavyBleed[i] = false;
+                d.dressing[i] = d.woundTicks[i] = 0;
+                if (com.scypter.shealthsystem.Config.scars()) d.addScar(i);
                 if (Environment.isUnsanitary(player) && level.random.nextFloat() < 0.45f * com.scypter.shealthsystem.Config.infection()) {
                     d.infected = true;
                     d.fever = true;
@@ -287,6 +299,7 @@ public class MedicalItem extends Item {
             case TOURNIQUET -> "tourniquet";
             case SPLINT -> "splint";
             case BURN_GEL -> "burn";
+            case SCAR_OINTMENT -> "scar";
             case SURGICAL, FIELD_SURGERY -> "surgery";
             case MORPHINE, IBUPROFEN, ANALGIN, BALM -> "painkiller";
             case BOILED_WATER -> "water";
@@ -318,6 +331,7 @@ public class MedicalItem extends Item {
         int i = p.ordinal();
         if (kind.stopsHeavy() && d.heavyBleed[i] && left >= COST_HEAVY) { d.heavyBleed[i] = false; left -= COST_HEAVY; }
         if (kind.stopsLight() && d.lightBleed[i] && left >= COST_LIGHT) { d.lightBleed[i] = false; left -= COST_LIGHT; }
+        else if (kind.stopsLight() && d.dirtyDressing(i) && left >= COST_LIGHT) { d.dressing[i] = d.woundTicks[i] = 0; left -= COST_LIGHT; }
         if (kind.fixesFracture() && d.fracture[i] && left >= COST_FRACTURE) { d.fracture[i] = false; left -= COST_FRACTURE; }
         float heal = Math.min(Math.min(kind.healPerUse(), left), d.max(p) - d.hp(p));
         if (heal > 0) { d.hp[i] += heal; left -= (int) Math.ceil(heal); }

@@ -9,6 +9,7 @@ import com.scypter.shealthsystem.event.Afflictions;
 import com.scypter.shealthsystem.event.Aid;
 import com.scypter.shealthsystem.event.Environment;
 import com.scypter.shealthsystem.event.Hardcore;
+import com.scypter.shealthsystem.event.Threats;
 import com.scypter.shealthsystem.registry.ModAttachments;
 import com.scypter.shealthsystem.registry.ModBlocks;
 import com.scypter.shealthsystem.registry.ModComponents;
@@ -70,6 +71,11 @@ public final class HealthTests {
         TESTS.put("medicine_loot", HealthTests::medicineLoot);
         TESTS.put("medic_villager", HealthTests::medicVillager);
         TESTS.put("advancements", HealthTests::advancements);
+        TESTS.put("scars", HealthTests::scars);
+        TESTS.put("dirty_bandage", HealthTests::dirtyBandage);
+        TESTS.put("blood_scent", HealthTests::bloodScent);
+        TESTS.put("full_moon", HealthTests::fullMoon);
+        TESTS.put("health_data_sync", HealthTests::dataSync);
         TESTS.put("config_loaded", h -> check(h, Config.SPEC.isLoaded() && Config.damage() == 1f, "server config with defaults"));
     }
 
@@ -227,6 +233,103 @@ public final class HealthTests {
         check(h, woke > 15 && woke < 90, "woke up " + woke + " of " + runs);
     }
 
+    private static void scars(GameTestHelper h) {
+        ServerPlayer p = player(h, GameType.SURVIVAL);
+        p.setNoGravity(true);
+        HealthData d = ModAttachments.get(p);
+        int leg = BodyPart.LEFT_LEG.ordinal();
+        for (int i = 0; i < 2; i++) {
+            d.hp[leg] = 0;
+            ModItems.SURGICAL_KIT.get().applyTo(p, new ItemStack(ModItems.SURGICAL_KIT.get()), BodyPart.LEFT_LEG);
+        }
+        d.infected = d.fever = false;
+        check(h, d.scar[leg] == 2 && d.fractureRisk(BodyPart.LEFT_LEG) == 2f, "surgery scars " + d.scar[leg]);
+        var ointment = ModItems.SCAR_OINTMENT.get();
+        for (int left = 1; left >= 0; left--) {
+            float before = d.maxHp[leg];
+            ointment.applyTo(p, new ItemStack(ointment), BodyPart.LEFT_LEG);
+            check(h, d.scar[leg] == left + 1 && !ointment.canTreat(d, BodyPart.LEFT_LEG), "scar healed at once");
+            d.scarHeal[leg] = 5;
+            tick(p, 6);
+            check(h, d.scar[leg] == left && d.maxHp[leg] > before, "scar did not heal");
+        }
+        check(h, d.maxHp[leg] == BodyPart.LEFT_LEG.baseMax && !ointment.canTreat(d, BodyPart.LEFT_LEG), "health not restored");
+    }
+
+    private static void dirtyBandage(GameTestHelper h) {
+        ServerPlayer p = player(h, GameType.SURVIVAL);
+        p.setNoGravity(true);
+        HealthData d = ModAttachments.get(p);
+        var bandage = ModItems.BANDAGE.get();
+        int arm = BodyPart.LEFT_ARM.ordinal();
+        d.lightBleed[arm] = true;
+        bandage.applyTo(p, new ItemStack(bandage), BodyPart.LEFT_ARM);
+        check(h, !d.lightBleed[arm] && d.dressing[arm] > 0 && !bandage.canTreat(d, BodyPart.LEFT_ARM), "fresh bandage");
+        int ticks = 0;
+        while (!d.dirtyDressing(arm) && ticks < 8000) { feed(p, d); tick(p, 1); ticks++; }
+        check(h, d.dirtyDressing(arm) && ticks > 3000, "bandage dirty after " + ticks);
+        check(h, bandage.canTreat(d, BodyPart.LEFT_ARM), "dirty bandage cannot be changed");
+        boolean infected = false;
+        for (int i = 0; i < 40000 && !infected; i++) { feed(p, d); tick(p, 1); infected = d.pendingInfectionTicks > 0; }
+        check(h, infected, "dirty bandage never infects");
+        bandage.applyTo(p, new ItemStack(bandage), BodyPart.LEFT_ARM);
+        check(h, !d.dirtyDressing(arm) && d.woundTicks[arm] < HealthData.WOUND_HEAL, "bandage not changed");
+        for (int i = 0; i < 7000 && d.dressing[arm] > 0; i++) { feed(p, d); tick(p, 1); }
+        check(h, d.dressing[arm] == 0, "wound did not heal after one change");
+    }
+
+    private static void feed(ServerPlayer p, HealthData d) {
+        p.getFoodData().setFoodLevel(20);
+        d.hydration = 100;
+        d.awakeTicks = 0;
+    }
+
+    private static void bloodScent(GameTestHelper h) {
+        ServerPlayer p = player(h, GameType.SURVIVAL);
+        HealthData d = ModAttachments.get(p);
+        check(h, Threats.scentRadius(p, d) == 0, "scent without blood");
+        d.lightBleed[0] = true;
+        double light = Threats.scentRadius(p, d);
+        d.heavyBleed[1] = true;
+        check(h, light > 0 && Threats.scentRadius(p, d) == light * 2, "heavy bleeding is not smelled further");
+    }
+
+    private static void fullMoon(GameTestHelper h) {
+        var level = h.getLevel();
+        long before = level.getDayTime();
+        int[] elites = new int[2];
+        for (int day = 0; day < 2; day++) {
+            level.setDayTime(day * 4 * 24000L + 18000);
+            level.environmentAttributes().invalidateTickCache();
+            level.updateSkyBrightness();
+            check(h, Threats.fullMoon(level, h.absolutePos(BlockPos.ZERO)) == (day == 0), "full moon on day " + day * 4);
+            for (int i = 0; i < 300; i++) {
+                var z = net.minecraft.world.entity.EntityType.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                z.setPos(Vec3.atCenterOf(h.absolutePos(new BlockPos(0, 120, 0))));
+                level.addFreshEntity(z);
+                if (z.getTags().contains(Hardcore.ELITE)) elites[day]++;
+                z.discard();
+            }
+        }
+        level.setDayTime(before);
+        level.environmentAttributes().invalidateTickCache();
+        level.updateSkyBrightness();
+        check(h, elites[0] > 35 && elites[0] < 90 && elites[1] == 0, "elites: full moon " + elites[0] + ", new moon " + elites[1]);
+    }
+
+    private static void dataSync(GameTestHelper h) {
+        HealthData d = new HealthData();
+        d.scar[3] = 2;
+        d.scarHeal[3] = 500;
+        d.dressing[4] = HealthData.DRESSING_CLEAN;
+        d.dressing[5] = 7;
+        d.bodyTemp = 35.5f;
+        var buf = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+        d.write(buf);
+        HealthData r = HealthData.read(buf);
+        check(h, buf.readableBytes() == 0 && r.bodyTemp == 35.5f && r.scar[3] == 2 && r.scarHeal[3] == 500 && r.dirtyDressing(4) && r.dressing[5] > 0 && !r.dirtyDressing(5), "sync mismatch");
+    }
+
     private static ServerPlayer[] pair(GameTestHelper h) {
         ServerPlayer medic = player(h, GameType.SURVIVAL), target = player(h, GameType.SURVIVAL);
         medic.setNoGravity(true);
@@ -343,7 +446,7 @@ public final class HealthTests {
 
     private static void advancements(GameTestHelper h) {
         for (String name : new String[]{"root", "bandage", "tourniquet", "splint", "surgery", "painkiller", "arrow", "water", "burn", "infection", "virus",
-                "rig", "backpack", "blood_type", "transfusion", "helper", "rescue", "survivor"})
+                "rig", "backpack", "blood_type", "transfusion", "helper", "rescue", "survivor", "scar"})
             check(h, h.getLevel().getServer().getAdvancements().get(SHealthSystem.id(name)) != null, "no advancement " + name);
         ServerPlayer p = player(h, GameType.SURVIVAL);
         ModItems.BOILED_WATER.get().applyTo(p, new ItemStack(ModItems.BOILED_WATER.get()), BodyPart.THORAX);

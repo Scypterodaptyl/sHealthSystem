@@ -126,6 +126,7 @@ public class HealthScreen extends Screen {
             else if (d.lightBleed[i]) icon(g, StatusList.BLEED, ix -= 11, y + 1, 0xFFFF8A80);
             if (d.fracture[i]) icon(g, StatusList.FRACTURE, ix -= 11, y + 1, 0xFFFFFFFF);
             if (d.freshWound[i] > 0) icon(g, StatusList.TOURNIQUET, ix -= 11, y + 1, 0xFFF0A040);
+            if (d.dirtyDressing(i)) icon(g, StatusList.BLEED, ix -= 11, y + 1, 0xFFA88A50);
             if (d.burn[i]) icon(g, StatusList.FEVER, ix -= 11, y + 1, 0xFFFF9030);
             if (d.arrows[i] > 0) icon(g, StatusList.BLEED, ix -= 11, y + 1, 0xFFE8C080);
             bar(g, x + 4, y + 13, ROW_W - 8, 2, d.frac(p), hpColor(d.frac(p)), 1f);
@@ -220,6 +221,9 @@ public class HealthScreen extends Screen {
         if (d.freshWound[i] > 0) lines.add(Component.translatable("effect.shealthsystem.fresh_wound").withColor(0xF0A040));
         if (d.burn[i]) lines.add(Component.translatable("effect.shealthsystem.burn").withColor(0xFF9030));
         if (d.arrows[i] > 0) lines.add(Component.translatable("effect.shealthsystem.arrow").append(d.arrows[i] > 1 ? " ×" + d.arrows[i] : "").withColor(0xE8C080));
+        if (d.dressing[i] > 0) lines.add(Component.translatable(d.dirtyDressing(i) ? "effect.shealthsystem.dirty_bandage" : "effect.shealthsystem.bandaged").withColor(d.dirtyDressing(i) ? 0xA88A50 : 0xD8D8D0));
+        if (d.scar[i] > 0) lines.add(Component.translatable("effect.shealthsystem.scar", d.scar[i], Math.round((d.fractureRisk(p) - 1f) * 100)).withColor(0xC8A0A0));
+        if (d.scarHeal[i] > 0) lines.add(Component.translatable("effect.shealthsystem.scar_healing", HealthHud.fmt(d.scarHeal[i] / 20)).withColor(0x6FD08C));
         if (d.maxHp[i] < p.baseMax - 0.01f) lines.add(Component.translatable("effect.shealthsystem.operated").withColor(0x8FA4FF));
         g.setTooltipForNextFrame(font, lines, java.util.Optional.empty(), mx, my);
     }

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:honey_bottle",
+    "minecraft:ghast_tear",
+    "minecraft:golden_apple",
+    "minecraft:phantom_membrane"
+  ],
+  "result": {
+    "id": "shealthsystem:scar_ointment",
+    "count": 1
+  }
+}
