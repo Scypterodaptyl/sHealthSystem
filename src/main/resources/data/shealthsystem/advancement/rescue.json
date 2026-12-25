@@ -1,0 +1,20 @@
+{
+  "parent": "shealthsystem:helper",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "shealthsystem:defibrillator"
+    },
+    "title": {
+      "translate": "advancement.shealthsystem.rescue"
+    },
+    "description": {
+      "translate": "advancement.shealthsystem.rescue.desc"
+    },
+    "frame": "challenge"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "parent": "shealthsystem:splint",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "shealthsystem:ibuprofen"
+    },
+    "title": {
+      "translate": "advancement.shealthsystem.painkiller"
+    },
+    "description": {
+      "translate": "advancement.shealthsystem.painkiller.desc"
+    },
+    "frame": "task"
+  }
+}

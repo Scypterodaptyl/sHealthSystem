@@ -51,6 +51,8 @@ public final class ModItems {
     public static final DeferredItem<Item> TACTICAL_RIG = ITEMS.registerItem("tactical_rig", Item::new, () -> new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> BACKPACK = ITEMS.registerItem("backpack", Item::new, () -> new Item.Properties().stacksTo(1));
 
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> MEDICAL_TABLE = ITEMS.registerSimpleBlockItem(ModBlocks.MEDICAL_TABLE);
+
     public static final DeferredItem<com.scypter.shealthsystem.item.BloodItem> BLOOD_KIT = ITEMS.registerItem("blood_collection_kit",
             p -> new com.scypter.shealthsystem.item.BloodItem(p, false), () -> new Item.Properties().stacksTo(8));
     public static final DeferredItem<com.scypter.shealthsystem.item.BloodItem> BLOOD_BAG = ITEMS.registerItem("blood_bag",
@@ -66,7 +68,7 @@ public final class ModItems {
             .title(Component.translatable("itemGroup.shealthsystem"))
             .icon(() -> new ItemStack(BANDAGE.get()))
             .displayItems((params, out) -> { ALL.forEach(i -> out.accept(i.get())); out.accept(BLOOD_KIT.get()); out.accept(BLOOD_TEST.get()); out.accept(STETHOSCOPE.get()); out.accept(CLOTH_MASK.get()); out.accept(RESPIRATOR.get());
-                out.accept(DEFIBRILLATOR.get()); out.accept(MEDICAL_CASE.get()); out.accept(TACTICAL_RIG.get()); out.accept(BACKPACK.get()); })
+                out.accept(DEFIBRILLATOR.get()); out.accept(MEDICAL_CASE.get()); out.accept(TACTICAL_RIG.get()); out.accept(BACKPACK.get()); out.accept(MEDICAL_TABLE.get()); })
             .build());
 
     private static DeferredItem<MedicalItem> med(String name, Kind kind, int stack) {

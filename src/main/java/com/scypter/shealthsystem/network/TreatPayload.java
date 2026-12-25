@@ -33,6 +33,7 @@ public record TreatPayload(int slot, int part) implements CustomPacketPayload {
         if (player.isUsingItem() || msg.part < 0 || msg.part >= BodyPart.VALUES.length) return;
         if (msg.slot == com.scypter.shealthsystem.event.SurvivalHandler.ARROW_SLOT) {
             if (d.arrows[msg.part] <= 0) return;
+            d.treatTarget = null;
             d.treatSlot = msg.slot;
             d.treatPart = msg.part;
             boolean weak = !d.painSuppressed() && (d.armImpaired(BodyPart.LEFT_ARM) || d.armImpaired(BodyPart.RIGHT_ARM));
@@ -53,6 +54,7 @@ public record TreatPayload(int slot, int part) implements CustomPacketPayload {
         if (!(stack.getItem() instanceof MedicalItem med)) return;
         BodyPart part = BodyPart.VALUES[msg.part];
         if (!med.canTreat(d, part)) return;
+        d.treatTarget = null;
         d.treatSlot = msg.slot;
         d.treatItem = med;
         d.treatPart = msg.part;
@@ -70,6 +72,7 @@ public record TreatPayload(int slot, int part) implements CustomPacketPayload {
         d.treatTicks = d.treatTotal = 0;
         d.treatCritical = false;
         d.treatHotbar = -1;
+        d.treatTarget = null;
         d.dirty = true;
     }
 }

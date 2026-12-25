@@ -3,7 +3,6 @@ package com.scypter.shealthsystem.item;
 import com.scypter.shealthsystem.body.BloodType;
 import com.scypter.shealthsystem.body.BodyPart;
 import com.scypter.shealthsystem.body.HealthData;
-import com.scypter.shealthsystem.network.InspectPayload;
 import com.scypter.shealthsystem.registry.ModAttachments;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -34,13 +33,14 @@ public class DiagnosticItem extends Item {
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (level.isClientSide() || !(player instanceof ServerPlayer sp)) return InteractionResult.SUCCESS;
         if (stethoscope) {
-            InspectPayload.send(sp, sp, true);
+            com.scypter.shealthsystem.event.Aid.examine(sp, sp, true);
             return InteractionResult.SUCCESS;
         }
         HealthData d = ModAttachments.get(sp);
 
         d.damage(hand == InteractionHand.MAIN_HAND ? com.scypter.shealthsystem.event.SurvivalHandler.armFor(sp, hand) : BodyPart.LEFT_ARM, 1f);
         d.bloodKnown = true;
+        com.scypter.shealthsystem.event.Advancements.grant(sp, "blood_type");
         d.dirty = true;
         level.playSound(null, sp.blockPosition(), SoundEvents.BEEHIVE_SHEAR, SoundSource.PLAYERS, 0.5f, 1.6f);
         sp.displayClientMessage(Component.translatable("msg.shealthsystem.blood_tested", BloodType.name(d.bloodType)).withStyle(ChatFormatting.RED), true);
@@ -51,7 +51,7 @@ public class DiagnosticItem extends Item {
     @Override
     public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
         if (!stethoscope || !(target instanceof Player)) return InteractionResult.PASS;
-        if (player instanceof ServerPlayer sp && target instanceof ServerPlayer other) InspectPayload.send(sp, other, true);
+        if (player instanceof ServerPlayer sp && target instanceof ServerPlayer other) com.scypter.shealthsystem.event.Aid.examine(sp, other, true);
         return InteractionResult.SUCCESS;
     }
 

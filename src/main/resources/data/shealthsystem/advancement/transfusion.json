@@ -1,0 +1,20 @@
+{
+  "parent": "shealthsystem:blood_type",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "shealthsystem:iv_bag"
+    },
+    "title": {
+      "translate": "advancement.shealthsystem.transfusion"
+    },
+    "description": {
+      "translate": "advancement.shealthsystem.transfusion.desc"
+    },
+    "frame": "goal"
+  }
+}

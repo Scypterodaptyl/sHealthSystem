@@ -197,11 +197,16 @@ public class MedicalItem extends Item {
     }
 
     public ItemStack applyTo(ServerPlayer player, ItemStack stack, BodyPart target) {
+        return applyTo(player, player, stack, target);
+    }
+
+    public ItemStack applyTo(ServerPlayer medic, ServerPlayer player, ItemStack stack, BodyPart target) {
         HealthData d = ModAttachments.get(player);
         if (!canTreat(d, target)) return stack;
         Level level = player.level();
         int i = target.ordinal();
         int used = 1;
+        award(medic, player, d, i);
         switch (kind) {
             case BANDAGE -> {
                 if (d.burn[i] && !d.lightBleed[i]) {
@@ -219,6 +224,7 @@ public class MedicalItem extends Item {
             case ANALGIN -> painkiller(player, d, 180, 1f, 20f);
             case BALM -> { painkiller(player, d, 60, 0.4f, 8f); java.util.Arrays.fill(d.burn, false); }
             case ADRENALINE -> {
+                if (d.inComa()) d.comaAdrenaline = true;
                 d.stimTicks = Math.max(d.stimTicks, 20 * 60);
                 d.legStamina = d.staminaCap();
                 d.armStamina = 100f;
@@ -250,7 +256,7 @@ public class MedicalItem extends Item {
                 d.toxicity += 10f;
             }
             case ANTIVIRAL -> { d.zombieStage = 0; d.zombieTicks = 0; d.fever = false; }
-            case IV_BAG -> Transfusion.transfuse(player, com.scypter.shealthsystem.body.BloodType.O_NEG, 45f, false, player);
+            case IV_BAG -> Transfusion.transfuse(player, com.scypter.shealthsystem.body.BloodType.O_NEG, 45f, false, medic);
             case SALINE -> { d.blood = Math.min(100f, d.blood + 20f); d.hydration = Math.min(100f, d.hydration + 35f); }
             case HERBAL_TEA -> { d.hydration = Math.min(100f, d.hydration + 30f); d.stress = Math.max(0f, d.stress - 25f); d.dryMouthTicks = 0; }
             case BOILED_WATER -> { d.hydration = Math.min(100f, d.hydration + 40f); d.dryMouthTicks = 0; }
@@ -258,7 +264,7 @@ public class MedicalItem extends Item {
         }
         d.dirty = true;
         player.level().playSound(null, player.blockPosition(), ModSounds.TREAT_DONE.get(), SoundSource.PLAYERS, 0.7f, 1f);
-        if (player.getAbilities().instabuild) return stack;
+        if (medic.getAbilities().instabuild) return stack;
 
         if (kind.isMedkit()) {
             int dmg = stack.getDamageValue() + used;
@@ -270,9 +276,26 @@ public class MedicalItem extends Item {
         if (kind.anim == Anim.DRINK) {
             ItemStack bottle = new ItemStack(Items.GLASS_BOTTLE);
             if (stack.isEmpty()) return bottle;
-            if (!player.getInventory().add(bottle)) player.drop(bottle, false);
+            if (!medic.getInventory().add(bottle)) medic.drop(bottle, false);
         }
         return stack;
+    }
+
+    private void award(ServerPlayer medic, ServerPlayer patient, HealthData d, int part) {
+        String name = switch (kind) {
+            case BANDAGE -> d.lightBleed[part] ? "bandage" : null;
+            case TOURNIQUET -> "tourniquet";
+            case SPLINT -> "splint";
+            case BURN_GEL -> "burn";
+            case SURGICAL, FIELD_SURGERY -> "surgery";
+            case MORPHINE, IBUPROFEN, ANALGIN, BALM -> "painkiller";
+            case BOILED_WATER -> "water";
+            case ANTISEPTIC, ANTIBIOTICS -> d.infected || d.pendingInfectionTicks > 0 ? "infection" : null;
+            case ANTIVIRAL -> d.zombieStage > 0 ? "virus" : null;
+            default -> null;
+        };
+        if (name != null) com.scypter.shealthsystem.event.Advancements.grant(medic, name);
+        if (medic != patient) com.scypter.shealthsystem.event.Advancements.grant(medic, "helper");
     }
 
     private static void painkiller(ServerPlayer player, HealthData d, int seconds, float tolGain, float tox) {

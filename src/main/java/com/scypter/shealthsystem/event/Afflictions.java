@@ -157,7 +157,7 @@ public final class Afflictions {
     public static void onInteract(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract event) {
         if (!(event.getEntity() instanceof ServerPlayer p) || !(event.getTarget() instanceof ServerPlayer target)) return;
         if (!p.isShiftKeyDown() || !p.getMainHandItem().isEmpty() || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
-        com.scypter.shealthsystem.network.InspectPayload.send(p, target, false);
+        Aid.examine(p, target, false);
         event.setCanceled(true);
         event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
     }

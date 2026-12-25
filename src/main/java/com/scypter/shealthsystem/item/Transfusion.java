@@ -15,6 +15,7 @@ public final class Transfusion {
         var rnd = recipient.getRandom();
         if (BloodType.compatible(donorType, d.bloodType)) {
             d.blood = Math.min(100f, d.blood + amount);
+            if (medic != null) com.scypter.shealthsystem.event.Advancements.grant(medic, "transfusion");
 
             if (rnd.nextFloat() < 0.07f) {
                 d.reactionTicks = Math.max(d.reactionTicks, 20 * 45);

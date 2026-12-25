@@ -1,0 +1,90 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+      },
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.6
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "shealthsystem:bandage",
+          "weight": 30,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 4
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "shealthsystem:boiled_water",
+          "weight": 14,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "shealthsystem:splint",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "shealthsystem:tourniquet",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "shealthsystem:analgin",
+          "weight": 10,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "shealthsystem:antiseptic",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "shealthsystem:herbal_tea",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "shealthsystem:pocket_medkit",
+          "weight": 6
+        }
+      ]
+    }
+  ]
+}

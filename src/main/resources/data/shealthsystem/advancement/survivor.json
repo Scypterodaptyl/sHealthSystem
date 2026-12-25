@@ -1,0 +1,20 @@
+{
+  "parent": "shealthsystem:root",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "shealthsystem:adrenaline"
+    },
+    "title": {
+      "translate": "advancement.shealthsystem.survivor"
+    },
+    "description": {
+      "translate": "advancement.shealthsystem.survivor.desc"
+    },
+    "frame": "challenge"
+  }
+}

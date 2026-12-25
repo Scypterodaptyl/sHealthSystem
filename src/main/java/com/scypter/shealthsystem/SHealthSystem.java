@@ -14,6 +14,8 @@ public class SHealthSystem {
 
     public SHealthSystem(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SERVER, Config.SPEC);
+        com.scypter.shealthsystem.registry.ModVillagers.POI.register(modBus);
+        com.scypter.shealthsystem.registry.ModVillagers.PROFESSIONS.register(modBus);
         ModAttachments.REGISTER.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModItems.TABS.register(modBus);

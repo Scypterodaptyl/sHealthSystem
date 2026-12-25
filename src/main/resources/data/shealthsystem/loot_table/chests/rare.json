@@ -1,0 +1,100 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+      },
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.6
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "shealthsystem:antibiotics",
+          "weight": 14,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "shealthsystem:morphine",
+          "weight": 12,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "shealthsystem:iv_bag",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "shealthsystem:ifak",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "shealthsystem:adrenaline",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "shealthsystem:surgical_kit",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "shealthsystem:field_medkit",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "shealthsystem:backpack",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "shealthsystem:field_surgery_kit",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "shealthsystem:antiviral_injector",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "shealthsystem:defibrillator",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "shealthsystem:trauma_bag",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

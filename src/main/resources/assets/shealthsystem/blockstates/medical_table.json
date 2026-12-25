@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "shealthsystem:block/medical_table"
+    }
+  }
+}

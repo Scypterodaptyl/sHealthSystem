@@ -1,0 +1,27 @@
+{
+  "parent": "shealthsystem:rig",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "shealthsystem:backpack"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "shealthsystem:backpack"
+    },
+    "title": {
+      "translate": "advancement.shealthsystem.backpack"
+    },
+    "description": {
+      "translate": "advancement.shealthsystem.backpack.desc"
+    },
+    "frame": "task"
+  }
+}

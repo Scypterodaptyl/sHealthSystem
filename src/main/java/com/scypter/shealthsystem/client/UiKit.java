@@ -73,5 +73,9 @@ public final class UiKit {
         return (argb & 0xFF000000) | r << 16 | gg << 8 | b;
     }
 
+    public static float fit(int width, int height, int w, int h) {
+        return Math.min(1f, Math.min(width / (w + 4f), height / (h + 4f)));
+    }
+
     private UiKit() {}
 }

@@ -28,6 +28,7 @@ public class HealthScreen extends Screen {
     private static final int SLOT = 20, MED_COLS = 5;
 
     private int left, top;
+    private float fit = 1f;
     private int selectedSlot = -1;
     private BodyPart hoverPart;
     private final List<Integer> medSlots = new ArrayList<>();
@@ -38,8 +39,9 @@ public class HealthScreen extends Screen {
 
     @Override
     protected void init() {
-        left = (width - W) / 2;
-        top = (height - H) / 2;
+        fit = UiKit.fit(width, height, W, H);
+        left = Math.round((width / fit - W) / 2);
+        top = Math.round((height / fit - H) / 2);
     }
 
     @Override
@@ -74,8 +76,11 @@ public class HealthScreen extends Screen {
     private int medRows() { return Math.max(2, (medSlots.size() + MED_COLS - 1) / MED_COLS); }
 
     @Override
-    public void render(GuiGraphics g, int mx, int my, float partial) {
-        super.render(g, mx, my, partial);
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
+        super.render(g, mouseX, mouseY, partial);
+        int mx = Math.round(mouseX / fit), my = Math.round(mouseY / fit);
+        g.pose().pushMatrix();
+        g.pose().scale(fit, fit);
         collectMeds();
         HealthData d = data();
         long now = System.currentTimeMillis();
@@ -189,8 +194,9 @@ public class HealthScreen extends Screen {
             g.drawCenteredString(font, Component.translatable("screen.shealthsystem.cancel"), left + W - 26, fy + 4, TEXT);
         }
 
-        if (!hoverStack.isEmpty()) g.setTooltipForNextFrame(font, hoverStack, mx, my);
-        else if (hoverPart != null) partTooltip(g, d, hoverPart, mx, my);
+        g.pose().popMatrix();
+        if (!hoverStack.isEmpty()) g.setTooltipForNextFrame(font, hoverStack, mouseX, mouseY);
+        else if (hoverPart != null) partTooltip(g, d, hoverPart, mouseX, mouseY);
     }
 
     private static final int VBAR_X = 64, VBAR_W = 50;
@@ -220,7 +226,7 @@ public class HealthScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent e, boolean doubleClick) {
-        double mx = e.x(), my = e.y();
+        double mx = e.x() / fit, my = e.y() / fit;
         HealthData d = data();
 
         int fy = top + H - 22;

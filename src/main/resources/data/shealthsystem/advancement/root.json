@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "shealthsystem:stethoscope"
+    },
+    "title": {
+      "translate": "advancement.shealthsystem.root"
+    },
+    "description": {
+      "translate": "advancement.shealthsystem.root.desc"
+    },
+    "frame": "task",
+    "background": "minecraft:gui/advancements/backgrounds/stone",
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

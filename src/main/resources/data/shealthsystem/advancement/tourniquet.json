@@ -1,0 +1,20 @@
+{
+  "parent": "shealthsystem:bandage",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "shealthsystem:tourniquet"
+    },
+    "title": {
+      "translate": "advancement.shealthsystem.tourniquet"
+    },
+    "description": {
+      "translate": "advancement.shealthsystem.tourniquet.desc"
+    },
+    "frame": "task"
+  }
+}

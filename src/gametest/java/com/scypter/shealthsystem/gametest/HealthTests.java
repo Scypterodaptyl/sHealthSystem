@@ -6,12 +6,14 @@ import com.scypter.shealthsystem.SHealthSystem;
 import com.scypter.shealthsystem.body.BodyPart;
 import com.scypter.shealthsystem.body.HealthData;
 import com.scypter.shealthsystem.event.Afflictions;
+import com.scypter.shealthsystem.event.Aid;
 import com.scypter.shealthsystem.event.Environment;
 import com.scypter.shealthsystem.event.Hardcore;
 import com.scypter.shealthsystem.registry.ModAttachments;
 import com.scypter.shealthsystem.registry.ModBlocks;
 import com.scypter.shealthsystem.registry.ModComponents;
 import com.scypter.shealthsystem.registry.ModItems;
+import com.scypter.shealthsystem.registry.ModVillagers;
 import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.core.BlockPos;
@@ -61,6 +63,13 @@ public final class HealthTests {
         TESTS.put("tags", HealthTests::tags);
         TESTS.put("coma_give_up", HealthTests::comaGiveUp);
         TESTS.put("coma_wake", HealthTests::comaWake);
+        TESTS.put("aid_other_player", HealthTests::aidOther);
+        TESTS.put("aid_limits", HealthTests::aidLimits);
+        TESTS.put("aid_arrow_coma", HealthTests::aidArrowComa);
+        TESTS.put("drag_coma", HealthTests::dragComa);
+        TESTS.put("medicine_loot", HealthTests::medicineLoot);
+        TESTS.put("medic_villager", HealthTests::medicVillager);
+        TESTS.put("advancements", HealthTests::advancements);
         TESTS.put("config_loaded", h -> check(h, Config.SPEC.isLoaded() && Config.damage() == 1f, "server config with defaults"));
     }
 
@@ -216,6 +225,133 @@ public final class HealthTests {
         }
         check(h, bled == 0, "woke up while bleeding");
         check(h, woke > 15 && woke < 90, "woke up " + woke + " of " + runs);
+    }
+
+    private static ServerPlayer[] pair(GameTestHelper h) {
+        ServerPlayer medic = player(h, GameType.SURVIVAL), target = player(h, GameType.SURVIVAL);
+        medic.setNoGravity(true);
+        target.setNoGravity(true);
+        h.getLevel().addNewPlayer(medic);
+        h.getLevel().addNewPlayer(target);
+        target.setPos(medic.position().add(2, 0, 0));
+        return new ServerPlayer[]{medic, target};
+    }
+
+    private static void leave(GameTestHelper h, ServerPlayer... players) {
+        for (ServerPlayer p : players) h.getLevel().removePlayerImmediately(p, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+    }
+
+    private static void aidOther(GameTestHelper h) {
+        ServerPlayer[] p = pair(h);
+        HealthData d = ModAttachments.get(p[0]), td = ModAttachments.get(p[1]);
+        int arm = BodyPart.LEFT_ARM.ordinal();
+        td.lightBleed[arm] = d.lightBleed[arm] = true;
+        p[0].getInventory().setItem(3, new ItemStack(ModItems.BANDAGE.get(), 2));
+        Aid.handle(p[0], 3, arm);
+        check(h, d.treatTicks == 0, "treated without examining first");
+        Aid.examine(p[0], p[1], false);
+        Aid.handle(p[0], 3, arm);
+        tick(p[0], 60);
+        check(h, !td.lightBleed[arm] && d.lightBleed[arm], "bandage did not go to the patient");
+        check(h, p[0].getInventory().getItem(3).getCount() == 1, "bandage count " + p[0].getInventory().getItem(3).getCount());
+        check(h, done(p[0], "helper") && !done(p[1], "helper"), "helper advancement");
+        leave(h, p);
+    }
+
+    private static void aidLimits(GameTestHelper h) {
+        ServerPlayer[] p = pair(h);
+        HealthData d = ModAttachments.get(p[0]), td = ModAttachments.get(p[1]);
+        int leg = BodyPart.LEFT_LEG.ordinal();
+        td.fracture[leg] = true;
+        p[0].getInventory().setItem(1, new ItemStack(ModItems.SPLINT.get()));
+        p[0].getInventory().setItem(2, new ItemStack(ModItems.IBUPROFEN.get()));
+        Aid.examine(p[0], p[1], false);
+        Aid.handle(p[0], 1, leg);
+        tick(p[0], 20);
+        check(h, d.treatTicks > 0, "splint not started");
+        p[1].setPos(p[1].position().add(6, 0, 0));
+        tick(p[0], 100);
+        check(h, td.fracture[leg] && d.treatTarget == null && p[0].getInventory().getItem(1).getCount() == 1, "treated from afar");
+        p[1].setPos(p[0].position().add(2, 0, 0));
+        Aid.examine(p[0], p[1], false);
+        td.comaTicks = 1000;
+        Aid.handle(p[0], 2, BodyPart.THORAX.ordinal());
+        check(h, d.treatTarget == null, "pills given to an unconscious player");
+        leave(h, p);
+    }
+
+    private static void aidArrowComa(GameTestHelper h) {
+        ServerPlayer[] p = pair(h);
+        HealthData td = ModAttachments.get(p[1]);
+        int chest = BodyPart.THORAX.ordinal();
+        td.arrows[chest] = 1;
+        td.hp[chest] = 1;
+        td.comaTicks = 5000;
+        p[0].getInventory().setItem(0, new ItemStack(ModItems.ADRENALINE.get()));
+        Aid.examine(p[0], p[1], false);
+        Aid.handle(p[0], Aid.ARROW_SLOT, chest);
+        tick(p[0], 70);
+        check(h, td.arrows[chest] == 0 && td.hp[chest] >= 1, "arrow removal");
+        Aid.handle(p[0], 0, chest);
+        tick(p[0], 40);
+        check(h, td.comaAdrenaline && p[0].getInventory().getItem(0).isEmpty(), "adrenaline does not prepare for the defibrillator");
+        tick(p[1], 3);
+        check(h, p[1].isAlive() && td.inComa(), "patient died");
+        leave(h, p);
+    }
+
+    private static void dragComa(GameTestHelper h) {
+        ServerPlayer[] p = pair(h);
+        HealthData d = ModAttachments.get(p[0]), td = ModAttachments.get(p[1]);
+        td.comaTicks = 5000;
+        Aid.toggleDrag(p[0], p[1]);
+        p[1].setPos(p[0].position().add(3, 0, 0));
+        tick(p[0], 1);
+        check(h, p[1].getDeltaMovement().x < -0.1, "patient is not pulled: " + p[1].getDeltaMovement());
+        td.comaTicks = 0;
+        tick(p[0], 1);
+        check(h, d.dragTarget == null, "still dragging a conscious player");
+        leave(h, p);
+    }
+
+    private static void medicineLoot(GameTestHelper h) {
+        String[] chests = {"village/village_plains_house", "abandoned_mineshaft", "simple_dungeon", "shipwreck_supply", "stronghold_corridor", "ancient_city", "end_city_treasure"};
+        for (String name : chests) {
+            var table = h.getLevel().getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Identifier.withDefaultNamespace("chests/" + name)));
+            var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(h.getLevel())
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, Vec3.ZERO)
+                    .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+            int with = 0;
+            for (int i = 0; i < 200; i++)
+                if (table.getRandomItems(params).stream().anyMatch(s -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).getNamespace().equals(SHealthSystem.MODID))) with++;
+            check(h, with > 70 && with < 170, name + " had medicine in " + with + " of 200");
+        }
+    }
+
+    private static void medicVillager(GameTestHelper h) {
+        var state = ModBlocks.MEDICAL_TABLE.get().defaultBlockState();
+        var poi = net.minecraft.world.entity.ai.village.poi.PoiTypes.forState(state);
+        check(h, poi.isPresent() && poi.get().is(net.minecraft.tags.PoiTypeTags.ACQUIRABLE_JOB_SITE), "table is not a job site");
+        var villager = h.spawn(net.minecraft.world.entity.EntityType.VILLAGER, new BlockPos(0, 2, 0));
+        for (int level = 1; level <= 5; level++) {
+            villager.setVillagerData(villager.getVillagerData().withProfession(ModVillagers.MEDIC).withLevel(level));
+            villager.setOffers(null);
+            check(h, villager.getOffers().size() == 2, "offers at level " + level + ": " + villager.getOffers().size());
+        }
+        villager.discard();
+    }
+
+    private static void advancements(GameTestHelper h) {
+        for (String name : new String[]{"root", "bandage", "tourniquet", "splint", "surgery", "painkiller", "arrow", "water", "burn", "infection", "virus",
+                "rig", "backpack", "blood_type", "transfusion", "helper", "rescue", "survivor"})
+            check(h, h.getLevel().getServer().getAdvancements().get(SHealthSystem.id(name)) != null, "no advancement " + name);
+        ServerPlayer p = player(h, GameType.SURVIVAL);
+        ModItems.BOILED_WATER.get().applyTo(p, new ItemStack(ModItems.BOILED_WATER.get()), BodyPart.THORAX);
+        check(h, done(p, "water") && !done(p, "bandage"), "water advancement");
+    }
+
+    private static boolean done(ServerPlayer p, String name) {
+        return p.getAdvancements().getOrStartProgress(p.level().getServer().getAdvancements().get(SHealthSystem.id(name))).isDone();
     }
 
     private static void check(GameTestHelper h, boolean ok, String message) {

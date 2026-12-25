@@ -40,12 +40,23 @@ public final class HealthHud {
         lastFrame = now;
         alpha = Mth.approach(alpha, attention ? 1f : 0f, dt * (attention ? 6f : 1.5f));
 
-        int x = 8, y = g.guiHeight() - 82;
         renderTreatment(g, font, d, mc);
+
+        int w = 168, h = 70, x = 0, y = 0;
+        var corner = ClientConfig.CORNER.get();
+        float scale = (float) (double) ClientConfig.SCALE.get();
+        int ox = ClientConfig.X.get(), oy = ClientConfig.Y.get();
+        if (!corner.top() && ClientConfig.AUTO_FIT.get()) {
+            float free = g.guiWidth() / 2f - 95 - ox;
+            scale = Math.min(scale, Math.max(Math.min(scale, 0.6f), free / w));
+            if (scale * w > free) oy = Math.max(oy, 62);
+        }
+        g.pose().pushMatrix();
+        g.pose().translate(corner.right() ? g.guiWidth() - ox - w * scale : ox, corner.top() ? oy : g.guiHeight() - oy - h * scale);
+        g.pose().scale(scale, scale);
 
         if (alpha > 0.02f) {
             float a = alpha;
-            int w = 168, h = 70;
             panel(g, x, y, x + w, y + h, alpha(0xC0101317, a), alpha(0x60FFFFFF, a * 0.25f));
             rect(g, x + 1, y, x + 3, y + h, alpha(hpColor(total / d.totalMax()), a));
 
@@ -72,7 +83,7 @@ public final class HealthHud {
             g.drawString(font, wt, x + w - 6 - font.width(wt), y + 10, alpha(wc, a), false);
         }
 
-        int sx = x, sy = y - 14;
+        int sx = x, sy = corner.top() ? y + h + 1 : y - 14;
         for (StatusList.Entry e : statuses) {
             String t = e.seconds() >= 0 ? fmt(e.seconds()) : null;
             int cw = 14 + (t != null ? font.width(t) + 3 : 0);
@@ -81,6 +92,7 @@ public final class HealthHud {
             if (t != null) g.drawString(font, t, sx + 14, sy + 3, 0xFFD0D0D0, false);
             sx += cw + 2;
         }
+        g.pose().popMatrix();
     }
 
     private static void row(GuiGraphics g, Font font, int x, int y, String key, float frac, int value, int color, float a, int right) {

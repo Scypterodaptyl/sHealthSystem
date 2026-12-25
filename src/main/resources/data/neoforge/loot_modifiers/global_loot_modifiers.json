@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "entries": [
+    "shealthsystem:medicine_common",
+    "shealthsystem:medicine_advanced",
+    "shealthsystem:medicine_rare"
+  ]
+}

@@ -22,5 +22,8 @@ public final class ModBlocks {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RemainsBlockEntity>> REMAINS_BE = BLOCK_ENTITIES.register("remains",
             () -> new BlockEntityType<>(RemainsBlockEntity::new, REMAINS.get()));
 
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> MEDICAL_TABLE = BLOCKS.registerSimpleBlock("medical_table",
+            () -> BlockBehaviour.Properties.of().strength(2.5f).sound(SoundType.WOOD).ignitedByLava());
+
     private ModBlocks() {}
 }

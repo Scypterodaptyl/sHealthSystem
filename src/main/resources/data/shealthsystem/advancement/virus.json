@@ -1,0 +1,20 @@
+{
+  "parent": "shealthsystem:infection",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "shealthsystem:antiviral_injector"
+    },
+    "title": {
+      "translate": "advancement.shealthsystem.virus"
+    },
+    "description": {
+      "translate": "advancement.shealthsystem.virus.desc"
+    },
+    "frame": "challenge"
+  }
+}

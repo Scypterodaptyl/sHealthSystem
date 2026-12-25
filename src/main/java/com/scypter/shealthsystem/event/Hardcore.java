@@ -96,6 +96,7 @@ public final class Hardcore {
         if (p.tickCount % 70 == 0) p.level().playSound(null, p.blockPosition(), ModSounds.BREATH.get(), SoundSource.PLAYERS, 0.35f, 0.7f);
         if (d.comaTicks <= 0 && d.blood >= 30f && !d.anyBleeding() && p.getRandom().nextFloat() < Config.comaWakeChance()) {
             revive(p, null, d);
+            Advancements.grant(p, "survivor");
             return true;
         }
         if (d.comaTicks <= 0 || d.blood <= 0f) {
@@ -131,6 +132,7 @@ public final class Hardcore {
         DamageHandler.syncVanillaHealth(target, d);
         target.level().playSound(null, target.blockPosition(), SoundEvents.PLAYER_BREATH, SoundSource.PLAYERS, 1.2f, 0.8f);
         target.displayClientMessage(Component.translatable("msg.shealthsystem.revived").withStyle(ChatFormatting.GREEN), false);
+        if (medic != null) Advancements.grant(medic, "rescue");
         if (medic != null) medic.displayClientMessage(Component.translatable("msg.shealthsystem.revived_other", target.getName()).withStyle(ChatFormatting.GREEN), true);
     }
 
@@ -144,6 +146,12 @@ public final class Hardcore {
         HealthData d = ModAttachments.get(target);
         ModAttachments.get(medic).lastAidTime = medic.level().getGameTime();
         ItemStack held = medic.getMainHandItem();
+        if (held.isEmpty()) {
+            if (medic.isShiftKeyDown() || ModAttachments.get(medic).dragTarget != null) Aid.toggleDrag(medic, target);
+            else Aid.examine(medic, target, false);
+            return;
+        }
+        if (held.is(ModItems.STETHOSCOPE.get())) { Aid.examine(medic, target, true); return; }
         ServerLevel level = medic.level();
         boolean used = false;
         if (held.getItem() instanceof MedicalItem med) {
@@ -185,6 +193,7 @@ public final class Hardcore {
         }
         if (used) {
             if (!medic.getAbilities().instabuild) held.shrink(1);
+            Advancements.grant(medic, "helper");
             d.dirty = true;
         }
     }

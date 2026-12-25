@@ -1,0 +1,27 @@
+{
+  "parent": "shealthsystem:root",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "shealthsystem:tactical_rig"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "shealthsystem:tactical_rig"
+    },
+    "title": {
+      "translate": "advancement.shealthsystem.rig"
+    },
+    "description": {
+      "translate": "advancement.shealthsystem.rig.desc"
+    },
+    "frame": "task"
+  }
+}

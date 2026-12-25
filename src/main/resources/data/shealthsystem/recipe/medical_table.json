@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BB",
+    "PP",
+    "PP"
+  ],
+  "key": {
+    "B": "shealthsystem:bandage",
+    "P": "#minecraft:planks"
+  },
+  "result": {
+    "id": "shealthsystem:medical_table",
+    "count": 1
+  }
+}

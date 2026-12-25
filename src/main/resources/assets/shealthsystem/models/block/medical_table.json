@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "shealthsystem:block/medical_table_top",
+    "bottom": "minecraft:block/birch_planks",
+    "side": "shealthsystem:block/medical_table_side"
+  }
+}

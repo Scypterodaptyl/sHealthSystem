@@ -1,0 +1,20 @@
+{
+  "parent": "shealthsystem:bandage",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:arrow"
+    },
+    "title": {
+      "translate": "advancement.shealthsystem.arrow"
+    },
+    "description": {
+      "translate": "advancement.shealthsystem.arrow.desc"
+    },
+    "frame": "task"
+  }
+}

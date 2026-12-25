@@ -320,6 +320,7 @@ public final class SurvivalHandler {
             if (d.treatHotbar < 0) d.treatHotbar = sel;
             else if (d.treatHotbar != sel) { fumble(player, d); return; }
         }
+        if (d.treatTarget != null) { Aid.tickTreatment(player, d); return; }
         if (d.treatSlot == ARROW_SLOT) { tickExtraction(player, d); return; }
         if (d.treatSlot < 0) return;
         var stack = player.getInventory().getItem(d.treatSlot);
@@ -387,6 +388,7 @@ public final class SurvivalHandler {
         if (--d.treatTicks <= 0) {
             BodyPart p = BodyPart.VALUES[d.treatPart];
             d.arrows[d.treatPart]--;
+            Advancements.grant(player, "arrow");
             boolean died = d.damage(p, 4f);
             if (player.getRandom().nextFloat() < 0.6f) d.lightBleed[d.treatPart] = true;
             player.level().playSound(null, player.blockPosition(), SoundEvents.SLIME_SQUISH, SoundSource.PLAYERS, 1f, 0.7f);
@@ -451,7 +453,8 @@ public final class SurvivalHandler {
         else for (BodyPart leg : new BodyPart[]{BodyPart.LEFT_LEG, BodyPart.RIGHT_LEG})
             if (d.frac(leg) < 0.5f) speed -= 0.08;
         if (d.legsExhausted) speed -= 0.2;
-        if (d.treatSlot >= 0 || d.treatSlot == ARROW_SLOT) speed -= d.treatCritical ? 0.7 : 0.5;
+        if (d.dragTarget != null) speed -= 0.4;
+        if (d.treatSlot != -1) speed -= d.treatCritical ? 0.7 : 0.5;
         if (d.inComa()) speed = -1;
         if (d.weightZone() == WeightZone.RED) speed -= 0.15;
         else if (d.weightZone() == WeightZone.YELLOW) speed -= 0.05;

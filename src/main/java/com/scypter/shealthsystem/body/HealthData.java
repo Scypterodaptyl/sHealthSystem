@@ -84,6 +84,8 @@ public class HealthData implements ValueIOSerializable {
     public boolean treatCritical;
     public transient int treatHotbar = -1;
     public transient net.minecraft.world.item.Item treatItem;
+    public transient java.util.UUID treatTarget;
+    public transient java.util.UUID dragTarget;
 
     public float foodHeat;
 
@@ -146,6 +148,7 @@ public class HealthData implements ValueIOSerializable {
         deathCause = 0;
         foodHeat = 0;
         treatSlot = treatPart = -1;
+        treatTarget = null;
         treatTicks = treatTotal = 0;
         dirty = true;
     }

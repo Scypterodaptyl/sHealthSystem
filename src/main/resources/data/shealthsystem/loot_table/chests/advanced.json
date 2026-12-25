@@ -1,0 +1,105 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+      },
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.55
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "shealthsystem:bandage",
+          "weight": 16,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 5
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "shealthsystem:tourniquet",
+          "weight": 14,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "shealthsystem:ibuprofen",
+          "weight": 14,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "shealthsystem:antiseptic",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "shealthsystem:saline",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "shealthsystem:burn_gel",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "shealthsystem:car_kit",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "shealthsystem:blood_collection_kit",
+          "weight": 7
+        },
+        {
+          "type": "minecraft:item",
+          "name": "shealthsystem:antibiotics",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "shealthsystem:ifak",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "shealthsystem:tactical_rig",
+          "weight": 3
+        }
+      ]
+    }
+  ]
+}

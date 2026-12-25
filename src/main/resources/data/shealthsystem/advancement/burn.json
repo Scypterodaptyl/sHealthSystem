@@ -1,0 +1,20 @@
+{
+  "parent": "shealthsystem:bandage",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "shealthsystem:burn_gel"
+    },
+    "title": {
+      "translate": "advancement.shealthsystem.burn"
+    },
+    "description": {
+      "translate": "advancement.shealthsystem.burn.desc"
+    },
+    "frame": "task"
+  }
+}
